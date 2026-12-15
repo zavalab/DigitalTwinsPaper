@@ -1,6 +1,6 @@
 # Digital Twins for Chemical Engineering Research, Education, and Outreach
 
-This repository contains the case studies and code that accompany the paper:
+This repository contains the case studies that accompany the paper:
 
 > V. M. Zavala, A. Mukherjee, and J. C. Flory. *Digital Twins for Chemical Engineering Research, Education, and Outreach.* (2026). [Link to the paper: to be added]
 
@@ -18,21 +18,16 @@ We present a perspective on what digital twins are and how they can serve chemic
 
 We argue that visualization and inference are the central elements: visualization gives the user *augmented vision* of the system, and inference extends that vision to variables that cannot be observed. We also show how large language models make twins easier to create, and why verification through engineering judgment and data remains essential for realism and consistency.
 
-This repository provides two case studies from the paper, each a complete, self-contained digital twin, and the code used to analyze the structure of the paper.
+This repository provides two case studies from the paper, each a complete, self-contained digital twin.
 
 ## Repository structure
 
 ```
-├── Case Studies/
-│   ├── Distillation Column/            Digital twin of the ethanol–water column of the UW–Madison unit operations laboratory
-│   └── Tennessee Eastman Process/      Digital twin of the Tennessee Eastman plant-wide control problem
-│       ├── Tennessee_Eastman_Digital_Twin.html
-│       └── README.md
-└── Code/
-    ├── build_network.py                Builds the network skeleton of the paper
-    ├── template.html                   Interactive viewer template for the network
-    ├── network_data.json               Network data (output of build_network.py)
-    └── paper_network.html              Self-contained interactive network of the paper
+Case Studies/
+├── Distillation Column/            Digital twin of the ethanol–water column of the UW–Madison unit operations laboratory
+└── Tennessee Eastman Process/      Digital twin of the Tennessee Eastman plant-wide control problem
+    ├── Tennessee_Eastman_Digital_Twin.html
+    └── README.md
 ```
 
 ## Case Studies
@@ -63,31 +58,9 @@ A digital twin of the Tennessee Eastman (TE) challenge process (Downs & Vogel, 1
 
 The twin documents its own design and verification: numbered equations with live values, the source of every parameter, a comparison with the published base case, and automated checks (mass balances, limiting cases, time-step convergence, and known responses).
 
-## Code
-
-`build_network.py` builds the *network skeleton* of the paper, a multi-scale network (paper → sections → paragraphs → sentences) that shows how the text is organized and how its ideas connect. All links are computed, none are drawn by hand:
-
-- **Order:** consecutive paragraphs and consecutive sentences.
-- **Reference:** a paragraph that cites a section.
-- **Shared idea:** TF-IDF cosine similarity of the wording (paragraph to paragraph across the paper; sentence to sentence within a paragraph).
-- **Thread:** one of the three key messages of the paper, detected by keyword patterns: *visualization and inference are central*, *LLMs make twins easy to create*, and *twins serve research, education, and outreach*.
-
-Each paragraph is also scored by its alignment with the central message (its cosine similarity with the abstract).
-
-To explore the network, open `paper_network.html` in a browser. It is self-contained and already includes the data.
-
-To rebuild the network, place the LaTeX source of the paper (`digitaltwinspaper.tex`) and its compiled `digitaltwinspaper.aux` in the folder above `Code/`, then run:
-
-```bash
-cd Code
-python build_network.py
-```
-
-The script reads the two files without changing them and writes `network_data.json` and `paper_network.html` (the latter from `template.html`). It uses only the Python standard library (Python 3.8 or later).
-
 ## Citation
 
-If you use the case studies or the code, please cite the paper:
+If you use the case studies, please cite the paper:
 
 ```bibtex
 @article{zavala2026digitaltwins,
