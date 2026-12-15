@@ -57,21 +57,3 @@ A digital twin of the Tennessee Eastman (TE) challenge process (Downs & Vogel, 1
 - **Visualization:** a 3D plant drawn at the modeled vessel volumes, with standard, thermal, and information-flow views, and the twin's estimates placed on the equipment.
 
 The twin documents its own design and verification: numbered equations with live values, the source of every parameter, a comparison with the published base case, and automated checks (mass balances, limiting cases, time-step convergence, and known responses).
-
-## Citation
-
-If you use the case studies, please cite the paper:
-
-```bibtex
-@article{zavala2026digitaltwins,
-  title   = {Digital Twins for Chemical Engineering Research, Education, and Outreach},
-  author  = {Zavala, Victor M. and Mukherjee, Angan and Flory, Joseph C.},
-  journal = {To be added},
-  year    = {2026}
-}
-```
-
-## Contact
-
-Victor M. Zavala (victor.zavala@wisc.edu)
-Department of Chemical and Biological Engineering, University of Wisconsin–Madison
