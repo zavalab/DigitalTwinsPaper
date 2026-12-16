@@ -338,7 +338,7 @@ The elements are those defined in the paper (data, physics, decisions, visualiza
 
 | Element | What it is | In this twin | Depth |
 |---|---|---|---|
-| **Data** | Measurements and external signals that inform the twin | Eleven sensors with sampling period, delay, noise and fault state; external data; a network with latency, jitter and packet loss; a historian | Synthetic sensors with realistic sampling, delays and failures; no data from a real column |
+| **Data** | Measurements and external signals that inform the twin | Twelve sensors with sampling period, delay, noise and fault state; external data; a network with latency, jitter and packet loss; a historian | Synthetic sensors with realistic sampling, delays and failures; no data from a real column |
 | **Physics** | A model that predicts how the system responds | Dynamic MESH model on 16 stages with NRTL equilibrium, Murphree efficiency, tray hydraulics and limits, a condenser that vents when overloaded, wall heat losses | High: 32 differential states, real time in a browser |
 | **Decisions** | Actions taken on the system | MPC of two outputs with two inputs, limits, delay compensation, offset-free correction and a fallback; a PI level loop | High |
 | **Visualization** | A realistic 3D rendering of the system | 3D column at the model geometry, driven by the model; five views; sensor markers; live PFD, network and logic diagrams; equations with live values | High |
