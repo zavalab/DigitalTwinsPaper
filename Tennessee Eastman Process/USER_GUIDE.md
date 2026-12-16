@@ -2,7 +2,9 @@
 
 An interactive, browser-based digital twin of the **Tennessee Eastman (TE) challenge process** (Downs & Vogel, 1993) for teaching process control, process design, dynamic modelling and hybrid (physics + data) modelling. It is a 3D plant with a live dynamic simulator underneath, a plant-wide control system, the 15 standard TE disturbances, sensor and network faults, safety interlocks, and a **Labs** workspace for classroom experiments.
 
-The twin contains the five elements of a digital twin: **physics** (a reduced-order dynamic model), **data** (noisy sensors and delayed analyzers that reach the control system over a modeled network), **inference** (estimates of catalyst activity, coil fouling and product composition, each with its uncertainty), **decisions** (eleven PI loops, two control structures, tuning, design and optimization) and **visualization** (a 3D plant drawn at the modeled volumes, with standard, thermal and information views). Section 9 explains how it was built and verified.
+The twin contains the five elements of a digital twin: **data** (noisy sensors and delayed analyzers that reach the control system over a modeled network), **physics** (a reduced-order dynamic model), **decisions** (eleven PI loops, two control structures, tuning, design and optimization), **visualization** (a 3D plant drawn at the modeled volumes, with standard, thermal and information views) and **inference** (estimates of catalyst activity, coil fouling and product composition, each with its uncertainty). Section 9 explains how it was built and verified.
+
+**Developed by:** Angan Mukherjee, Department of Chemical and Biological Engineering, University of Wisconsin–Madison. **Open the twin:** <https://zavalab.github.io/DigitalTwins/tennessee-eastman/>
 
 **Audience:** senior undergraduate and graduate students in process control, plant-wide control and process design, and practitioners and researchers who use TE as a test bed.
 
@@ -31,6 +33,7 @@ The twin is a single self-contained HTML page. Open it in any modern desktop bro
 13. [Tag and variable reference](#13-tag-and-variable-reference)
 14. [Limitations and good practice](#14-limitations-and-good-practice)
 15. [References](#15-references)
+16. [Authors and citation](#16-authors-and-citation)
 
 ---
 
@@ -41,10 +44,10 @@ The twin is a single self-contained HTML page. Open it in any modern desktop bro
 3. **Click the reactor.** The right panel shows its pressure, level and temperature gauges, live reaction rates, cooling duty, the twin's health estimates and composition bars. A small live close-up camera appears above it.
 4. **Make a change.** In **Operate**, move the *Product G* set-point from 53.7 to 60 mol %. Set the speed to **1200×** and watch the trends: the D feed rises, product G climbs towards 60 and the reactor level moves while the control system re-balances.
 5. **Break something.** In **Faults**, tick **IDV(6) A feed loss**. Alarms appear in the top bar. Within about 3–4 h of plant time the reactor pressure reaches 3000 kPa and the **Emergency shutdown** dialog appears. Click **Restart plant**.
-6. **Change what the 3D view shows** with the **3D view** switch at the top of the plant: **Thermal** colours the vessels and streams by their modeled temperatures; **Information** shows each control loop as data travelling from its transmitter to the control room and from there to its valve.
+6. **Change what the 3D view shows** with the **3D view** switch at the top of the plant: **Computer vision** reduces the rendered image to brightness and edges; **Thermal vision** colours the vessels and streams by their modeled temperatures; **X-ray** draws the plant translucent so that the internals show through the walls; **Information** shows each control loop as data travelling from its transmitter to the control room and from there to its valve.
 7. **Degrade the data, not the plant.** In **Faults → Sensors & network**, add 120 s of network latency and 20 % packet loss, then step the TC-101 set-point: the process is unchanged, but control is worse because information arrives late or not at all.
-8. **Open the Labs** (white **Labs** button, or press **L**) for structured experiments: step testing, tuning, control-structure comparison, RGA, design optimization and hybrid modelling.
-9. **Open the Guide** (ⓘ **Guide**, or press **G**) for the purpose, audience and elements of the twin, how it was verified, the links to courses and a set of problems; open **∑ Equations** for the numbered model, the source of every parameter, the calibration against the published base case and the verification checks.
+8. **Open the Labs** (**Labs** button, or press **L**) for structured experiments: step testing, tuning, control-structure comparison, RGA, design optimization and hybrid modelling.
+9. **Open the Guide** (red **User Guide** button, or press **G**) for the purpose, audience and elements of the twin, how it was verified, the links to courses and a set of problems; open **Equations** for the numbered model, the source of every parameter, the calibration against the published base case and the verification checks.
 
 ---
 
@@ -90,8 +93,8 @@ The features that make TE a classic control problem are all present in the model
 
 | Area | What it is |
 |---|---|
-| **Top bar** (red) | Play/pause, plant clock, speed, ⏩ +1 h, Reset, ⓘ Guide, ∑ Equations, **Labs**, live alarm chips |
-| **3D view switch** (top of the plant) | Standard, Thermal or Information view |
+| **Top bar** | Play/pause, plant clock, speed, +1 h, Reset, Digital twin, Information flow, Case studies, Equations, Labs, live alarm chips, **User Guide** |
+| **3D view switch** (top of the plant) | Standard, Computer vision, Thermal vision, X-ray or Information view |
 | **Left panel** | Tabs: **Operate** (set-points and scenarios), **Loops** (controller faceplates), **Faults** (IDV 1–15, sensor faults, network), **View** (view mode, display options and stream-colour legend) |
 | **Centre** | The 3D plant. Equipment labels can be clicked; instrument tags (e.g. `PI-7 2705 kPa`) and valve positions (e.g. `XMV10 41 %`) are live. |
 | **Bottom** | View switcher: camera fly-to presets |
@@ -120,12 +123,14 @@ The features that make TE a classic control problem are all present in the model
 - Parts that are not modeled say so: the product tank T-201 (a receiver that fills with stream 11 and is shown emptied every 60 m³) and the cooling tower (the model supplies cooling water at a fixed inlet temperature).
 - The layout is plausible, not surveyed: the real TE plant was disguised by its authors and no drawing of it exists.
 
-**Three views of the same state** (switch at the top of the plant, or in **View**):
+**Five views of the same state** (switch at the top of the plant, or in **View**):
 
 | View | What it shows |
 |---|---|
 | **Standard** | Equipment, liquid inventories, animated flows, valves, tags |
-| **Thermal** | Vessels, liquids and streams coloured by their modeled temperatures (20–180 °C scale); parts with no temperature in the model (steam, product receiver) stay grey |
+| **Computer vision** | The rendered image reduced to brightness and edges (a Sobel filter applied to every frame), drawn in green on black. Nothing is detected or measured from the image: the tags show the measurements of the model |
+| **Thermal vision** | Vessels, liquids and streams coloured by their modeled temperatures (20–180 °C scale, repeated as a colour bar on the stage); parts with no temperature in the model (steam, product receiver) stay grey |
+| **X-ray** | Every surface drawn translucent on a dark background, brighter where it is seen edge-on, so that the stripper trays, the liquids at the modeled holdups, the cooling coil and the agitator show through the walls. It is a rendering style, not a simulated radiograph: brightness does not represent density |
 | **Information** | Each control loop as data: red chevrons carry the measurement from its transmitter to the control room, dark chevrons carry the command to its valve. Network latency slows them, packet loss fades them, a faulty sensor turns its line amber, and a loop in MAN goes pale |
 
 **Twin estimates in the scene.** Labels on the reactor and the product analyzer show what the twin infers and what no sensor measures: catalyst activity and coil fouling with ±1σ, and product G now (hybrid soft sensor, ±1σ) next to the analyzer value that is 15–30 min old. They can be hidden in **View**.
@@ -195,7 +200,7 @@ The 15 classic Tennessee Eastman disturbances, each with its type (step, random,
 
 ### View
 
-The view mode (Standard, Thermal, Information) with its legend, the twin estimates in the scene, display toggles, the stream-colour legend and navigation hints.
+The view mode (Standard, Computer vision, Thermal vision, X-ray, Information) with its legend, the twin estimates in the scene, display toggles, the stream-colour legend and navigation hints.
 
 ---
 
@@ -250,10 +255,31 @@ With **a unit selected**, it shows unit-specific detail:
 
 - **Play/pause** (Space) and the **plant clock** (hh:mm:ss of plant time).
 - **Speed:** 1×, 10×, 60×, 300× or 1200× (1 s = 20 min). Reactor-temperature dynamics take minutes, while composition and inventory responses take hours, so use 300–1200× for composition and economic studies.
-- **⏩ +1 h** integrates one hour of plant time immediately.
-- **↺ Reset** restarts from the base-case steady state and clears disturbances.
-- **ⓘ Guide** (G): what the twin is and who it is for, its five elements and their depth, how it was designed and verified, links to courses with a set of problems (statements only), and references.
-- **∑ Equations** (E) opens the model panel. Every equation that the code solves is **numbered** and shown with **live values**:
+- **+1 h** integrates one hour of plant time immediately.
+- **Reset** restarts from the base-case steady state and clears disturbances.
+- **Digital twin** opens the Guide on its *Five elements* page: data, physics, decisions, visualization and inference in this twin, and the depth of each.
+- **Information flow** switches the 3D view between the Standard and the Information view (sensors, network, control system, actuators).
+- **Case studies** opens a page of questions that the twin answers by running its model. Each question has a **Run** button; the runs use copies of the plant at the base case, so the live plant is not disturbed. Every answer is computed when you press Run and is shown as a sentence, a table and charts, with the criterion stated below them:
+  1. **What are the most impactful disturbances?** Each of the 15 disturbances IDV(1)–IDV(15) is switched on alone for 8 h. A disturbance that shuts the plant down ranks first; the others are ranked by an impact index, the largest of three ratios (change of mean operating cost / 10 % of the reference cost; largest deviation of product G / 4 mol %; rise of reactor pressure / distance to the high alarm at 2895 kPa).
+  2. **How long does it take to change the production rate?** The production set-point (FC-111) is stepped by −15, −7.5 and +8 % and the plant runs for 24 h. Reported: the time to cover 90 % of the step, and the settling times of the product flow (within ±2 % of the new set-point) and of product G (within ±0.5 mol %).
+  3. **How much network latency can the control system tolerate?** A step in the reactor cooling-water temperature, IDV(4), is rejected with a latency of 0 to 300 s between the transmitters and the control system. A latency is tolerable if there is no shutdown, no high-pressure alarm, and the integral absolute error of the reactor temperature is at most twice that without latency.
+  4. **Can faults be detected from the data?** The twin generates a data set with sensor noise: 120 h of normal operation for training and 24 test runs of 10 h (15 disturbances, 6 sensor faults of the types bias, drift, stuck and failed, and 3 normal runs; each fault starts 2 h into its run). A PCA monitoring model (Hotelling's T² and SPE, each with the 99 % quantile of the training data as its limit; alarm at the third consecutive flagged sample) is the baseline. The page reports the detection rate, the detection delay and the false-alarm rate, lists the faults that are not detected, and plots both statistics against their limits with the onset marked.
+
+  **Data set for comparing fault-detection algorithms.** Next to the baseline, question 4 offers five files:
+
+  | File | Content |
+  |---|---|
+  | `tep_twin_fd_train_normal.csv` | Normal operation, for training |
+  | `tep_twin_fd_test_blind.csv` | The 24 test runs **without labels** (only a run identifier), for blind tests |
+  | `tep_twin_fd_ground_truth.csv` | The answers: for each run the fault, what was changed physically, its type, magnitude and units, the onset time, the end time, and whether the run ended in a shutdown (`none` for normal runs) |
+  | `tep_twin_fd_test_LABELLED.csv` | The test runs again with the columns `fault_id` and `fault_active`, for convenience; not for blind tests |
+  | `tep_twin_fd_readme.txt` | Data dictionary: every column with tag, description and unit; the sampling interval (3 min; analyzers every 0.1 h or 0.25 h, one sample late); noise, network and control settings; the random seed; the definition of the metrics and of the baseline |
+
+  The data set is fixed: the random seed is stated in the files and running the case study again produces the same files, so results of different algorithms can be compared with the baseline using the same metrics. The data come from the reduced-order model of this twin. They are **not** the published Tennessee Eastman benchmark data sets, and results obtained with them are not comparable with numbers from the literature.
+
+  **The model as a notebook.** Two buttons export a Jupyter notebook with the equations of the twin, numbered as in the Equations panel, the parameter values (copied from the running twin, with their sources) and the four questions: one in **Pyomo (Python)** and one in **JuMP (Julia)**. In the notebooks each time step is one implicit-Euler step solved with Ipopt, so the results agree with the twin closely but not digit by digit; question 4 is linear algebra (NumPy, Julia's LinearAlgebra) on the data files above. Both notebooks, as exported by the twin, were run from start to end (Pyomo 6.9 with Ipopt 3.13 in Python 3.9; JuMP with Ipopt in Julia 1.13) and compared with the Case studies page. They give the same shutdowns, the same order of the five most impactful disturbances and the same tolerable latency (60 s); shutdown, rise and settling times agree within one minute; the changes of operating cost, product G and reactor pressure of those five disturbances agree within 6 %, and the integral errors of question 3 within about 10 %; for question 4 the limits, detections, delays and false-alarm rate are the same. Disturbances with almost no effect (impact index below 0.04) are ranked in a slightly different order. The two notebooks agree with each other to the printed digits. Running time on a laptop: about 20 min for the Pyomo notebook, which calls the Ipopt executable once per time step, and about 6 min for the JuMP notebook.
+- **User Guide** (G): what the twin is and who it is for, its five elements and their depth, how it was designed and verified, links to courses with a set of problems (statements only), and references.
+- **Equations** (E) opens the model panel. Every equation that the code solves is **numbered** and shown with **live values**:
   - kinetics (Arrhenius with partial-pressure power laws)
   - reactor vapour and liquid balances with interphase transfer
   - Antoine vapour pressures
@@ -398,13 +424,15 @@ The twin follows a six-step design (system, physical model, 3D rendering consist
 
 ### The five elements and their depth
 
-| Element | In this twin | Depth |
-|---|---|---|
-| **Physics** | Reduced-order dynamic model: component balances of 8 species in reactor vapour and liquid, separator and stripper; Arrhenius kinetics; Antoine vapour pressures; Rachford–Rice flash; Kremser stripping; three energy balances; ε-NTU coolers; pressure-driven flows; compressor curve | High: about 45 states, real time in a browser |
-| **Data** | 22 continuous measurements with noise; 19 analyzer values sampled every 6 or 15 min with one sample of dead time; a field-to-control-system network with latency and packet loss; sensor faults. External data set: the published base case | Synthetic, with realistic sampling, delays and failures |
-| **Inference** | Catalyst activity (D balance against nominal kinetics), coil fouling (ε-NTU), product-G soft sensors (mechanistic, data-driven, hybrid), each with ±1σ and a statement of what it omits; 2-hour forecast; step-test identification | Medium–high |
-| **Decisions** | 11 PI loops and a cascade; structures A and B; live retuning; tuning, RGA, design and optimization labs; inferential control | High |
-| **Visualization** | 3D plant at the modeled volumes; liquid at the modeled holdups; trays equal to stages; standard, thermal and information views; estimates on the equipment; trends with a forecast band | High |
+The elements are those defined in the paper (data, physics, decisions, visualization, inference); the second column gives the definition of each element in the paper.
+
+| Element | What it is | In this twin | Depth |
+|---|---|---|---|
+| **Data** | Measurements and external signals that inform the twin | 22 continuous measurements with noise; 19 analyzer values sampled every 6 or 15 min with one sample of dead time; a field-to-control-system network with latency and packet loss; sensor faults. External data set: the published base case | Synthetic, with realistic sampling, delays and failures |
+| **Physics** | A model that predicts how the system responds | Reduced-order dynamic model: component balances of 8 species in reactor vapour and liquid, separator and stripper; Arrhenius kinetics; Antoine vapour pressures; Rachford–Rice flash; Kremser stripping; three energy balances; ε-NTU coolers; pressure-driven flows; compressor curve | High: about 45 states, real time in a browser |
+| **Decisions** | Actions taken on the system | 11 PI loops and a cascade; structures A and B; live retuning; tuning, RGA, design and optimization labs; inferential control | High |
+| **Visualization** | A realistic 3D rendering of the system | 3D plant at the modeled volumes; liquid at the modeled holdups; trays equal to stages; standard, thermal and information views; estimates on the equipment; trends with a forecast band | High |
+| **Inference** | Estimation of the unobserved state from observable data | Catalyst activity (D balance against nominal kinetics), coil fouling (ε-NTU), product-G soft sensors (mechanistic, data-driven, hybrid), each with ±1σ and a statement of what it omits; 2-hour forecast; step-test identification | Medium–high |
 
 ### Rendering consistent with the model
 
@@ -441,7 +469,7 @@ They come from the lumped stripper and condenser balances and the single heat ca
 
 ### Verification checks
 
-Ten checks run on copies of the plant (∑ Equations → section 12, a few seconds). All pass:
+Ten checks run on copies of the plant (Equations → section 12, a few seconds). All pass:
 
 | Check | Result |
 |---|---|
@@ -489,7 +517,7 @@ The base case reproduces the published values closely (full comparison in sectio
 
 ## 11. Courses and suggested class exercises
 
-The Guide (ⓘ) lists the links to courses and eleven problems, one or more per course plus an integrative and a design problem. Only the statements are included.
+The Guide lists the links to courses and eleven problems, one or more per course plus an integrative and a design problem. Only the statements are included.
 
 ### Process Dynamics and Control (undergraduate)
 
@@ -627,6 +655,7 @@ The Guide (ⓘ) lists the links to courses and eleven problems, one or more per 
 - **Capital costs** in the design lab are illustrative.
 - **Performance.** Labs run synchronously in short chunks. A long sweep (many points × long settling times) takes 10–30 s; the live plant slows while it runs. Software-only graphics (no GPU) are much slower.
 - **No persistence.** Reloading the page restarts the plant at the base case. Use the Events log and trends during a session.
+- **Fault-detection data.** The data set of the Case studies page is generated by this reduced-order model with disturbance and fault magnitudes chosen for this twin. Use it to compare algorithms with each other on the same files, not to compare with published Tennessee Eastman results.
 - **Not for safety decisions.** This is an educational simulator.
 
 ---
@@ -641,3 +670,19 @@ The Guide (ⓘ) lists the links to courses and eleven problems, one or more per 
 - Bristol, E. H. (1966). On a new measure of interaction for multivariable process control. *IEEE Transactions on Automatic Control*, 11(1), 133–134.
 - Psichogios, D. C. & Ungar, L. H. (1992). A hybrid neural network–first principles approach to process modeling. *AIChE Journal*, 38(10), 1499–1511.
 - Bathelt, A., Ricker, N. L. & Jelali, M. (2015). Revision of the Tennessee Eastman process model. *IFAC-PapersOnLine*, 48(8), 309–314.
+
+---
+
+## 16. Authors and citation
+
+This twin was developed by **Angan Mukherjee** (Department of Chemical and Biological Engineering, University of Wisconsin–Madison).
+
+It is one of the case studies of the paper:
+
+> V. M. Zavala, A. Mukherjee, and J. C. Flory. *Digital Twins for Chemical Engineering Research, Education, and Outreach.* (2026).
+
+If you use the twin in a course, a talk or a publication, please cite the paper.
+
+- Published twin: <https://zavalab.github.io/DigitalTwins/tennessee-eastman/>
+- Code and this guide: <https://github.com/zavalab/DigitalTwinsPaper/tree/main/Tennessee%20Eastman%20Process>
+- All digital twins of the group: <https://zavalab.github.io/DigitalTwins/>

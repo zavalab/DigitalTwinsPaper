@@ -17,6 +17,8 @@ npm run build      # writes Tennessee_Eastman_Digital_Twin.html
 
 Open the built page in Chrome, Edge, Firefox or Safari. With the dependency versions in `package-lock.json`, the build reproduces the published page byte for byte.
 
+> **Note.** The published page `Tennessee_Eastman_Digital_Twin.html` also contains additions that are not yet in this source: the top bar in the format of the distillation twin, the five elements in the order of the paper, a wider opening view, the Case studies page with its fault-detection data set and notebook export, and the Computer vision and X-ray views. Until they are ported, a build from this source does not reproduce the published page, and it should not replace it.
+
 ## Layout
 
 ```
