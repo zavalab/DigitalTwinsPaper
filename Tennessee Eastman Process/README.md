@@ -12,7 +12,7 @@ Requires Node.js 18 or later.
 ```bash
 npm install        # three.js, KaTeX, esbuild
 npm test           # runs the ten verification checks in Node (about 5 s)
-npm run build      # writes dist/Tennessee_Eastman_Digital_Twin.html
+npm run build      # writes Tennessee_Eastman_Digital_Twin.html
 ```
 
 Open the built page in Chrome, Edge, Firefox or Safari. With the dependency versions in `package-lock.json`, the build reproduces the published page byte for byte.
@@ -63,7 +63,7 @@ console.log(p.t, p.meas);     // time [s] and XMEAS 1–41 (as measured, with no
 
 - **Parameters** are in `K` and `PARAMS` in `sim.js`. Each entry in `PARAMS` records its source: the problem statement (DV), the original code (TE), the base case (BC), a value fitted to the base case (FIT), or an assumption (ASM). Keep the source labels up to date, because the Equations panel and the Guide display them.
 - **After a change to the model**, run `npm test`. If the steady state has moved, run `npm run init` to re-settle `src/init.json`, then run `npm test` again and compare the base case with `PUB` in the Equations panel.
-- **After any change**, run `npm run build` and commit the rebuilt page in `dist/` along with the source.
+- **After any change**, run `npm run build` and commit the rebuilt page along with the source.
 
 ## Reference
 
