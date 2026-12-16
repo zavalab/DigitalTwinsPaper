@@ -43,8 +43,6 @@ TEP_Digital_Twin/
 ├── scripts/
 │   └── make_init.mjs    regenerates src/init.json (24 h settle from a given state)
 ├── build.mjs         esbuild bundle → single HTML (inlines JS, CSS, KaTeX fonts)
-├── dist/
-│   └── Tennessee_Eastman_Digital_Twin.html   built page
 ├── package.json, package-lock.json
 └── USER_GUIDE.md
 ```
@@ -66,13 +64,6 @@ console.log(p.t, p.meas);     // time [s] and XMEAS 1–41 (as measured, with no
 - **Parameters** are in `K` and `PARAMS` in `sim.js`. Each entry in `PARAMS` records its source: the problem statement (DV), the original code (TE), the base case (BC), a value fitted to the base case (FIT), or an assumption (ASM). Keep the source labels up to date, because the Equations panel and the Guide display them.
 - **After a change to the model**, run `npm test`. If the steady state has moved, run `npm run init` to re-settle `src/init.json`, then run `npm test` again and compare the base case with `PUB` in the Equations panel.
 - **After any change**, run `npm run build` and commit the rebuilt page in `dist/` along with the source.
-
-## Dependencies and licenses
-
-- **three.js** (MIT), **KaTeX** (MIT) and **esbuild** (MIT) are installed by npm and bundled into the page.
-- The Red Hat typefaces load from Google Fonts at run time (SIL Open Font License). Offline, the page falls back to system fonts.
-
-Choose and add a license for the twin's own code before making the repository public.
 
 ## Reference
 
