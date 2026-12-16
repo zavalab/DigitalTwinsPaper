@@ -20,11 +20,18 @@ We argue that visualization and inference are the central elements: visualizatio
 
 This repository provides two case studies from the paper, each a complete, self-contained digital twin.
 
+## Website
+
+The twins can be opened directly in a browser from <https://zavalab.github.io/DigitalTwins/>, the page that lists the digital twins published by the group.
+
+The paper also describes a collection of fourteen twins for education and outreach, ChemE Digital Twins, which is available at <https://vzavala.github.io/CBEResources/CaseStudies/cbe-digital-twins/>.
+
 ## Repository structure
 
 ```
-Case Studies/
-├── Distillation Column/            Digital twin of the ethanol–water column of the UW–Madison unit operations laboratory
+├── Distillation Column/            Digital twin of an ethanol–water distillation column with estimation and control
+│   ├── Distillation_Column_Digital_Twin.html
+│   └── README.md
 └── Tennessee Eastman Process/      Digital twin of the Tennessee Eastman plant-wide control problem
     ├── Tennessee_Eastman_Digital_Twin.html
     └── README.md
@@ -36,9 +43,9 @@ Each twin is a single HTML file. Open it in a modern desktop browser (Chrome, Ed
 
 ### Distillation Column
 
-A digital twin of the multi-tray column of the unit operations laboratory at the University of Wisconsin–Madison, which separates ethanol and water. The twin lets the user look inside the column and observe the composition on every tray, including the trays on which nothing is measured.
+A digital twin of a multi-tray column that separates ethanol and water, of the kind operated in the unit operations laboratory at the University of Wisconsin–Madison. The twin lets the user look inside the column and observe the composition on every tray, including the trays on which nothing is measured.
 
-- **Physics:** a dynamic tray-by-tray model of the column, calibrated with data from the laboratory column.
+- **Physics:** a dynamic tray-by-tray model of the column. The version in this repository uses a default configuration and is not calibrated with laboratory data; the calibration is described in the paper.
 - **Data:** sensor readings that travel through a communication network, with its latency and lost packets, to a historian.
 - **Inference:** a moving horizon estimator (MHE) that infers the states and parameters of the column from the data that have arrived.
 - **Decisions:** a model predictive controller (MPC) that computes the reflux ratio and reboiler duty from the estimates.
