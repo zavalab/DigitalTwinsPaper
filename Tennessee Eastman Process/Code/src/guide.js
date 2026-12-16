@@ -101,7 +101,7 @@ function refs() {
 <li>Psichogios, D. C. &amp; Ungar, L. H. (1992). A hybrid neural network–first principles approach to process modeling. <i>AIChE Journal</i>, 38(10), 1499–1511.</li>
 <li>Bathelt, A., Ricker, N. L. &amp; Jelali, M. (2015). Revision of the Tennessee Eastman process model. <i>IFAC-PapersOnLine</i>, 48(8), 309–314.</li>
 </ol>
-<p class="note">Teaching tool, not the official benchmark: use the published TE data sets and code for fault-detection benchmarks.</p>`;
+<p class="note">Teaching tool. Data generated with this twin come from a reduced-order model and are not comparable number for number with the classical Tennessee Eastman data sets, which were generated with the original code of Downs and Vogel. Nothing here is an established benchmark.</p>`;
 }
 
 export function renderGuide(tab) {
