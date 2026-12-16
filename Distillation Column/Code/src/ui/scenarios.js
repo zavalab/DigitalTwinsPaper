@@ -1,5 +1,5 @@
 // Operating scenarios: scripted events in plant time that replace manual slider changes.
-// Every scenario starts from the same baseline (MPC in control at 88.5 / 0.05 % ABV, no faults, default
+// Every scenario starts from the same baseline (MPC in control at 90.0 / 0.05 % ABV, no faults, default
 // information-flow settings), then applies its events at fixed times after the start (plant reset and settled for 8 h each run).
 
 import { texDOM } from './tex.js';
@@ -22,8 +22,8 @@ export const SCENARIOS = [
     summary: 'The operator raises the distillate target. The MPC raises reflux and steam together in small moves, paced by the move penalties and by analysers that report minutes late. Bottoms loses a little more ethanol while it moves.',
     duration: 150 * MIN,
     steps: [
-      [0, 'MPC in control at 88.5 / 0.05 % ABV'],
-      [5 * MIN, 'Operator: distillate set-point 88.5 → 89.5 % ABV', ({ twin }) => { twin.cfg.sp = [89.5, twin.cfg.sp[1]]; }],
+      [0, 'MPC in control at 90.0 / 0.05 % ABV'],
+      [5 * MIN, 'Operator: distillate set-point 90.0 → 91.0 % ABV', ({ twin }) => { twin.cfg.sp = [91.0, twin.cfg.sp[1]]; }],
     ],
     watch: [['Distillate trend', 'trend:twinD'], ['MPC plan', 'tab:mpc'], ['Decision logic', 'tab:logic']],
   },
@@ -32,7 +32,7 @@ export const SCENARIOS = [
     summary: 'AI-301 develops a +2 % ABV offset. The MPC reacts by cutting reflux, but the MHE weighs the analyser against tray temperatures and flows, so the real product drops only a few tenths of a percent. After 60 min the analyser is recalibrated.',
     duration: 150 * MIN,
     steps: [
-      [0, 'MPC in control at 88.5 / 0.05 % ABV'],
+      [0, 'MPC in control at 90.0 / 0.05 % ABV'],
       [5 * MIN, 'AI-301 fault: +2 % ABV offset', ({ twin }) => twin.setFault('AD', 'bias', 2)],
       [65 * MIN, 'Technician recalibrates AI-301', ({ twin }) => twin.setFault('AD', 'ok')],
     ],
@@ -55,16 +55,16 @@ export const SCENARIOS = [
     steps: [
       [0, 'MPC in control, nominal information flow'],
       [5 * MIN, 'τ_MHE 60 s, τ_MPC 90 s, 20 % packet loss, MPC budget 80 iterations', ({ twin }) => { Object.assign(twin.cfg, { tauMHE: 60, tauMPC: 90, loss: 0.2 }); twin.mpc.maxIt = 80; }],
-      [15 * MIN, 'Operator: distillate set-point 88.5 → 89.5 % ABV', ({ twin }) => { twin.cfg.sp = [89.5, twin.cfg.sp[1]]; }],
+      [15 * MIN, 'Operator: distillate set-point 90.0 → 91.0 % ABV', ({ twin }) => { twin.cfg.sp = [91.0, twin.cfg.sp[1]]; }],
     ],
     watch: [['Timing', 'tab:flow'], ['Solver diagnostics', 'tab:logic:diag'], ['Information flow', 'tab:net']],
   },
   {
     id: 'cw', kind: 'Equipment fault', title: 'Cooling-water outage',
-    summary: 'Cooling water fails for 15 min. The condenser stops condensing, ethanol vapour vents (a safety hazard) and distillate is lost. Neither the MHE nor the MPC model includes the condenser, so the estimate is misled. Product is back near target after about an hour, with extra reflux and steam for hours.',
+    summary: 'Cooling water fails for 15 min. The condenser stops condensing, ethanol vapour vents (a safety hazard) and distillate is lost. Neither the MHE nor the MPC model includes the condenser, so the estimate is misled. Product is back near target after about an hour, and reflux and steam return to their baseline values over the following hour.',
     duration: 240 * MIN,
     steps: [
-      [0, 'MPC in control at 88.5 / 0.05 % ABV'],
+      [0, 'MPC in control at 90.0 / 0.05 % ABV'],
       [5 * MIN, 'Cooling water fails', ({ col }) => { col.faults.coolingWaterFail = true; }],
       [20 * MIN, 'Cooling water restored', ({ col }) => { col.faults.coolingWaterFail = false; }],
     ],

@@ -75,7 +75,7 @@ Every element needs a failure mode, a detection method and a response.
 
 ### B.1 Purpose
 
-- **Controlled outputs:** distillate and bottoms strength (% ABV). Baseline set-points 88.5 and 0.05.
+- **Controlled outputs:** distillate and bottoms strength (% ABV). Baseline set-points 90.0 and 0.05.
 - **Manipulated inputs:** reflux ratio $R$ and reboiler duty $Q$.
 - **Operator:** gives the set-points. In the shared app these change only through scenarios.
 - **Regulatory loop:** reboiler level is held by bottoms flow with a PI controller, outside the MPC.
@@ -86,8 +86,8 @@ Every element needs a failure mode, a detection method and a response.
 |---|---|---|
 | 1 | Column and its equipment only, with a marker at each sensor. Standard, computer-vision and thermal views | The room and structure distracted from the research question |
 | 2 | Dynamic tray-by-tray MESH model, NRTL, tray hydraulics | Detailed enough to create real mismatch with the internal model |
-| 3 | 11 sensors, weather, energy price, upstream feed | Fast temperatures and flows, with slow analysers (4 and 7 min delay) |
-| 4 | Moving horizon estimation of 14 compositions and 3 parameters | Combines fast and late data, and handles missing data |
+| 3 | 12 sensors, weather, energy price, upstream feed | Fast temperatures and flows, with slow analysers (4 and 7 min delay) |
+| 4 | Moving horizon estimation of 16 compositions and 3 parameters | Combines fast and late data, and handles missing data |
 | 5 | Model predictive control with operator set-points | Two interacting outputs, limits on inputs, known delays |
 
 **Internal model (layers 4 and 5):** constant molar overflow, constant holdups, one tray efficiency $E$, boil-up $V=\eta Q/\lambda$, and equilibrium tabulated at the top pressure. Holdups, the pressure profile and feed flow are taken from the plant as known design data. A real application would have to measure or estimate them.
@@ -131,10 +131,10 @@ Each run resets the plant, settles it for 8 h under MPC, then plays its events.
 
 | # | Tests | Event | Observed |
 |---|---|---|---|
-| 1 | Set-point | distillate 88.5 → 89.5 % | 89.3–89.4 % after 150 min; bottoms about 0.07 % |
+| 1 | Set-point | distillate 90.0 → 91.0 % | 90.8 % after 150 min; bottoms about 0.05 % |
 | 2 | Sensor | analyser +2 % for 60 min | product falls about 0.4 %, then recovers |
-| 3 | Disturbance | feed 10 → 7 mol %, unmeasured | estimated at about 6.5 mol %; product dips to about 87.9 %, then recovers |
-| 4 | Information flow | 60 + 90 s compute, 20 % loss, 80 MPC iterations | 36 of 75 cycles skipped; 29–32 of 39 MPC solves not converged; target not reached |
+| 3 | Disturbance | feed 10 → 7 mol %, unmeasured | estimated at about 6.4 mol %; product dips to about 89.6 %, then recovers |
+| 4 | Information flow | 60 + 90 s compute, 20 % loss, 80 MPC iterations | 36 of 75 cycles skipped; 36 of 39 MPC solves not converged; target not reached |
 | 5 | Equipment | 15 min without cooling water | vapour vents; about an hour to return; about 20 MHE solves not converged |
 
 In scenario 1 the target is approached slowly and not fully reached within the run. Scenario 4 degraded control but the loop did not go unstable.

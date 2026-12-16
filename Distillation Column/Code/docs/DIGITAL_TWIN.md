@@ -30,19 +30,19 @@ The twin starts with the MPC in control. Variables are typeset with KaTeX (`src/
 
 ## Scenarios (`src/ui/scenarios.js`)
 
-Each run resets the plant, settles it for 8 h under MPC at 88.5 / 0.05 % ABV, then plays its events. Measurement noise is random, so runs differ slightly.
+Each run resets the plant, settles it for 8 h under MPC at 90.0 / 0.05 % ABV, then plays its events. Measurement noise is random, so runs differ slightly.
 
 | # | Scenario | Events | Observed (plant values) |
 |---|---|---|---|
-| 1 | Stronger distillate | set-point 88.5 → 89.5 % | 89.3 % after 150 min, bottoms about 0.067 %, no solver problems |
-| 2 | Analyser reads high | AI-301 +2 % for 60 min | product 88.8 → 88.4 %, back to 88.8 % |
-| 3 | Weaker feed | feed 10 → 7 mol % | MHE estimates 6.5 mol %; product dips to 87.9 %, then recovers |
-| 4 | Slow computer, lossy network | τ 60 + 90 s, 20 % loss, 80 MPC iterations, set-point 89.5 % | 36 of 75 cycles skipped, 29–32 of 39 MPC solves not converged; ends 89.0–89.2 %, target not reached |
-| 5 | Cooling-water outage | 15 min without cooling water | vapour vents, distillate lost; about an hour to return, MHE not converged in about 20 cycles |
+| 1 | Stronger distillate | set-point 90.0 → 91.0 % | 90.8 % after 150 min, bottoms about 0.05 %, no solver problems |
+| 2 | Analyser reads high | AI-301 +2 % for 60 min | product 90.1 → 89.7 %, back to 90.1 % |
+| 3 | Weaker feed | feed 10 → 7 mol % | MHE estimates about 6.4 mol %; product dips to 89.6 %, then recovers |
+| 4 | Slow computer, lossy network | τ 60 + 90 s, 20 % loss, 80 MPC iterations, set-point 91.0 % | 36 of 75 cycles skipped, 36 of 39 MPC solves not converged; ends 90.2 %, target not reached |
+| 5 | Cooling-water outage | 15 min without cooling water | vapour vents, distillate lost; about an hour to return, MHE not converged in about 20 cycles (23 in the run recorded) |
 
 ## Prediction uncertainty and the Forecast page
 
-- After each MHE solve, the posterior is approximated as Gaussian with information matrix JᵀJ (17 unknowns). 40 draws of (x, θ) are carried to the current time.
+- After each MHE solve, the posterior is approximated as Gaussian with information matrix JᵀJ (19 unknowns). 40 draws of (x, θ) are carried to the current time.
 - After each MPC solve, every draw plus a draw of the analyser bias is simulated under the plan (`Twin.forecast`), giving 50 % and 90 % bands over 80 min.
 - `Twin.skill` compares past forecasts with later analyser samples. In three 4 h tests (steady, set-point step, feed step) 78–100 % of samples fell inside the 90 % band (distillate 78–94 %, bottoms 88–100 %).
 - Not included: future disturbances, and model error the bias cannot absorb. η and z_F carry mismatch bias, so their bands need not contain the plant value.
@@ -54,7 +54,7 @@ Each run resets the plant, settles it for 8 h under MPC at 88.5 / 0.05 % ABV, th
 - **With mismatch:** adds, in quadrature, the mean measured − inferred over 30 min at live sensors, interpolated between them (`Twin.tempReliability`). It uses no plant truth. It lags fast transients by up to 30 min.
 - Scale: log, fixed at 0.01–3 K. Grey equipment has no inferred temperature.
 - If the MHE fails, the spread of the propagated draws is shown.
-- Check (`twin-tests/temp-uncertainty.mjs`, quasi-steady, 4 h): with all sensors the plant lies within 2 s.d. of the combined measure 70–100 % of the time at every stage, against 0–100 % for MHE only (0 % at trays 11–12 and the reboiler). With TI-105, 107 and 109 lost, trays 6–8 are covered only 21–42 % of the time: the model error there is not visible to the remaining sensors.
+- Check (`twin-tests/temp-uncertainty.mjs`, quasi-steady, 4 h): with all sensors the plant lies within 2 s.d. of the combined measure 76–100 % of the time at every stage, against 0–100 % for MHE only (0 % at the distillate, trays 13–14 and the reboiler). With TI-105, 107 and 109 lost, trays 8–9 are covered only 29–39 % of the time: the model error there is not visible to the remaining sensors.
 
 Progress bars for the MHE, MPC and command follow plant time (`src/ui/progress.js`).
 
@@ -81,9 +81,9 @@ Diagram code: `src/ui/twindiagrams.js` (`pfdSVG`, `networkSVG`, `logicSVG`).
 | # | Layer | Role | Code | In the app |
 |---|---|---|---|---|
 | 1 | 3D rendering & visualization | Draws the plant's geometry in a realistic setting. It does no computation. | `src/scene/*` | Main 3D view |
-| 2 | Physical model | The plant. In this twin, the full dynamic MESH column stands in for the real column: 12 sieve trays, NRTL VLE, tray hydraulics (weeping/flooding), energy balances, PI loops. | `src/model/column.js`, `thermo.js` | *2 · Physical model* tab |
+| 2 | Physical model | The plant. In this twin, the full dynamic MESH column stands in for the real column: 14 sieve trays, NRTL VLE, tray hydraulics (weeping/flooding), energy balances, PI loops. | `src/model/column.js`, `thermo.js` | *2 · Physical model* tab |
 | 3 | Data & sensors | Sensors sample the plant. External factors (weather, energy price, upstream feed) act on it. The **information-flow model** carries the data and commands (below). | `src/twin/twin.js` (`buildSensors`, `onStep`, `updateExternal`) | *Sensors*, *Network*, *Timing* tabs |
-| 4 | Inference | Moving horizon estimation (MHE) of the states (14 compositions) and the parameters θ = [η heat-to-boil-up efficiency, E Murphree efficiency, z_F feed composition]. | `src/twin/mhe.js`, `reduced.js` | *4 · MHE* tab |
+| 4 | Inference | Moving horizon estimation (MHE) of the states (16 compositions) and the parameters θ = [η heat-to-boil-up efficiency, E Murphree efficiency, z_F feed composition]. | `src/twin/mhe.js`, `reduced.js` | *4 · MHE* tab |
 | 5 | Decision-making | Model predictive control (MPC). It manipulates reflux ratio R and reboiler duty Q to track the **operator's** set-points for distillate and bottoms strength. | `src/twin/mpc.js` | *5 · MPC* tab |
 
 `src/twin/twin.js` (class `Twin`) ties the layers together. It runs inside the plant integrator: `Column.advance` calls `twin.onStep()` after every 0.1 s step. All timing is therefore in **plant time**, and the twin behaves the same at any speed-up.
@@ -102,7 +102,7 @@ The plant–model mismatch is deliberate. It is what the parameter estimates and
 
 | Tag | Measures | Period | Internal delay | Noise (1σ) |
 |---|---|---|---|---|
-| TI-101 … TI-111, TI-113 | Tray temperatures (odd trays) and reboiler temperature | 5 s | 0 | 0.1 K |
+| TI-101 … TI-113, TI-115 | Tray temperatures (odd trays) and reboiler temperature | 5 s | 0 | 0.1 K |
 | FI-201 / FI-202 | Reflux and distillate flows | 5 s | 0 | small |
 | AI-301 | Distillate GC analyser (% ABV) | 300 s | 240 s | 0.3 % ABV |
 | AI-302 | Bottoms GC analyser (% ABV) | 600 s | 420 s | 0.003 % ABV |
@@ -184,7 +184,7 @@ min over u of Σ_t Σ_j w_j (c_j(t) + d_j − sp_j)² + Σ_k r·Δu_k² + λ_eco
 node twin-tests/reduced-check.mjs                 # reduced model vs plant steady state
 ```
 ```bash
-node twin-tests/closed-loop.mjs spD=89.5 spB=0.05   # 10 h closed loop, prints plant/estimate/inputs
+node twin-tests/closed-loop.mjs spD=91.0 spB=0.05   # 10 h closed loop, prints plant/estimate/inputs
 ```
 ```bash
 node twin-tests/closed-loop.mjs tauMHE=60 tauMPC=90                 # overruns (skipped cycles)

@@ -6,10 +6,11 @@ import jlSrc from './notebooks/distillation_jump.jl?raw';
 import { Column } from './model/column.js';
 import { cloneConfig } from './model/config.js';
 import { Twin } from './twin/twin.js';
+import * as thermo from './model/thermo.js';
 import { COMP, NRTL, RHO20 } from './model/thermo.js';
-import { LAMBDA } from './twin/reduced.js';
+import { LAMBDA, DTDP } from './twin/reduced.js';
 import { PBOX, PSIG } from './twin/mhe.js';
-import { BAND, RUN_MIN, STEPS, FEED_DROP, SEED, FD, FD_FILES, baselineTheta, seededNormals } from './casestudies.js';
+import { BAND, RUN_MIN, PRE_MIN, SETTLE_H, STEPS, FEED_DROP, SEED, FD, FD_FILES, baselineTheta, seededNormals } from './casestudies.js';
 
 // every value the notebooks need, read from the twin
 export function notebookParams(ctx) {
@@ -24,10 +25,17 @@ export function notebookParams(ctx) {
     sp: [...twin.cfg.sp], Ts: twin.cfg.Ts,
     mpc: { P: twin.mpc.p, w: [...twin.mpc.w], r: [...twin.mpc.r], umin: [...twin.mpc.umin], umax: [...twin.mpc.umax], dumax: [...twin.mpc.dumax], blocks: [...twin.mpc.blocks] },
     mhe: { H: twin.mhe.H, sigX: twin.mhe.sigX, psig: { ...PSIG }, pbox: JSON.parse(JSON.stringify(PBOX)) },
-    sensors: sens.map((s) => ({ tag: s.tag, name: s.name, kind: s.kind, stage: s.stage ?? -1, period: s.period, delay: s.delay, noise: s.noise, sigma: s.sigma })),
+    sensors: sens.map((s) => ({ id: s.id, tag: s.tag, name: s.name, kind: s.kind, stage: s.stage ?? -1, period: s.period, delay: s.delay, noise: s.noise, sigma: s.sigma })),
     band: BAND, run_min: RUN_MIN, steps: [...STEPS], feed_drop: FEED_DROP, seed: SEED,
     noise: seededNormals(SEED + 99, RUN_MIN * 60 / twin.cfg.Ts + 1, sens.length),
     fd: { ...FD, files: { ...FD_FILES } },
+    // the detailed plant model and the information-flow settings, as configured in the twin
+    plant: cloneConfig(ctx.cfg), twin: JSON.parse(JSON.stringify(ctx.twinCfg)),
+    comp: COMP.map((c) => ({ name: c.name, MW: c.MW, antoine: { ...c.antoine }, Tc: c.Tc, Tb: c.Tb, dHvapTb: c.dHvapTb, CpL: c.CpL, CpV: c.CpV })),
+    R_gas: thermo.R, T_ref: thermo.T_REF, dTdP: DTDP, mhe_maxIt: twin.mhe.maxIt, mpc_maxIt: twin.mpc.maxIt, mpc_tol: twin.mpc.tol,
+    settle_h: SETTLE_H, pre_min: PRE_MIN, case_seeds: { baseline: SEED, q1: STEPS.map((_, i) => SEED + 1000 * (11 + i)), q2: [SEED + 21000, SEED + 22000], q3: SEED + 31000 },
+    // values computed by the twin's own property functions, used by the notebook to check its copy of them
+    checks: [[0.05, 372.0], [0.3, 356.0], [0.7, 352.0]].map(([x, T]) => ({ x, T, P: 101325, bubbleT: thermo.bubbleT(x, 101325).T, ystar: thermo.bubbleT(x, 101325).y1, hLiq: thermo.hLiq(x, T), hVap: thermo.hVap(x, T), rhoL: thermo.rhoL(x, T), rhoV: thermo.rhoV(x, T, 101325), muL: thermo.muL(x, T), sigmaL: thermo.sigmaL(x, T), relVol: thermo.relVol(x, T), abv: thermo.abv(x) })),
   };
 }
 const jl = (v, ind = '') => {                       // a JavaScript value as a Julia literal
@@ -52,7 +60,7 @@ function cells(src, comment) {
 // the baseline must have been computed (ensureBaseline) before this is called
 export function notebookFile(lang, ctx) {
   const P = notebookParams(ctx), py = lang === 'pyomo';
-  const tokens = { '{{band}}': String(P.band), '{{feed_drop}}': String(P.feed_drop), '{{train_min}}': String(FD.trainMin), '{{conf}}': String(100 * FD.conf), '{{consecutive}}': String(FD.consecutive), '{{var}}': String(100 * FD.varExplained), '{{run_min}}': String(P.run_min) };
+  const tokens = { '{{band}}': String(P.band), '{{feed_drop}}': String(P.feed_drop), '{{train_min}}': String(FD.trainMin), '{{conf}}': String(100 * FD.conf), '{{consecutive}}': String(FD.consecutive), '{{var}}': String(100 * FD.varExplained), '{{run_min}}': String(P.run_min), '{{nsens}}': String(P.sensors.length), '{{settle_h}}': String(P.settle_h), '{{pre_min}}': String(P.pre_min) };
   let src = py ? pySrc : jlSrc;
   for (const [k, v] of Object.entries(tokens)) src = src.split(k).join(v);
   src = src.split('__PARAMS_JSON__').join(JSON.stringify(P)).split('__PARAMS_JULIA__').join(jl(P));

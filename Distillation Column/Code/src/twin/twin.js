@@ -36,7 +36,7 @@ export class Twin {
       mpcFallback: 'hold',        // 'hold' last input | 'shift' to the next move of the previous plan
       delayComp: true,            // MPC predicts the state at the time its move will act
       valveTau: 30,               // s, steam valve first-order lag
-      sp: [88.5, 0.05],             // operator set-points: distillate % ABV, bottoms % ABV
+      sp: [90.0, 0.05],             // operator set-points: distillate % ABV, bottoms % ABV
       weather: true, market: true, feedDrift: false,
     };
     this.cfg0 = JSON.parse(JSON.stringify(this.cfg));   // defaults, restored when a scenario starts or stops

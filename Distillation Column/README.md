@@ -2,7 +2,7 @@
 
 An interactive, browser-based digital twin of a **pilot-scale ethanol–water distillation column** for teaching separations, process dynamics, state estimation and model-based control. It is a 3D column with a live dynamic tray-by-tray simulator underneath, sensors and analysers that report over a modelled network, a **moving horizon estimator (MHE)**, a **model predictive controller (MPC)**, and five scripted scenarios.
 
-The twin contains the five elements of a digital twin: **data** (eleven noisy, sampled and delayed sensors, and external data), **physics** (a dynamic MESH model of the column with tray hydraulics), **decisions** (an MPC that moves reflux ratio and reboiler duty towards operator set-points, above a PI level loop), **visualization** (a 3D column drawn from the model geometry, with standard, computer-vision, thermal, X-ray and uncertainty views) and **inference** (an MHE that estimates every tray composition and three parameters, with their uncertainty). Section 9 explains how it was built and verified.
+The twin contains the five elements of a digital twin: **data** (twelve noisy, sampled and delayed sensors, and external data), **physics** (a dynamic MESH model of the column with tray hydraulics), **decisions** (an MPC that moves reflux ratio and reboiler duty towards operator set-points, above a PI level loop), **visualization** (a 3D column drawn from the model geometry, with standard, computer-vision, thermal, X-ray and uncertainty views) and **inference** (an MHE that estimates every tray composition and three parameters, with their uncertainty). Section 9 explains how it was built and verified.
 
 **Developed by:** Victor M. Zavala, Department of Chemical and Biological Engineering, University of Wisconsin–Madison. **Open the twin:** <https://zavalab.github.io/DigitalTwins/distillation-column/>
 
@@ -39,7 +39,7 @@ The twin is a single self-contained HTML page. Open it in any modern desktop bro
 
 ## 1. Quick start (5 minutes)
 
-1. **Open the page.** It starts **paused** at plant time 00:00:00 on the default column (12 sieve trays, 150 mm in diameter), with a reflux ratio of 6 and a reboiler duty of 10 kW.
+1. **Open the page.** It starts **paused** at plant time 00:00:00 on the default column (14 sieve trays, 150 mm in diameter), with a reflux ratio of 6 and a reboiler duty of 10 kW.
 2. **Read the User Guide.** The red **User Guide** button at top right (marked "Start here") opens five short steps.
 3. **Press ▶** (or Space). The clock runs at **10×** by default; the speed list goes up to 1200× (1 s = 20 min).
 4. **Look around.** Drag to rotate, scroll to zoom, right-drag to pan. The **View** bar under the column (Column, Top, Feed, Bottom) flies the camera to a section.
@@ -68,7 +68,7 @@ The column separates a dilute **ethanol–water** feed into a distillate rich in
               │    ...    │
  feed tank ─► pump ─► preheater ─► tray 5 (feed tray)
               │    ...    │
-              │  tray 12  │  bottom
+              │  tray 14  │  bottom
               └───────────┘
                     │  ▲
               liquid│  │vapour (boil-up)
@@ -80,7 +80,7 @@ The published file uses the default configuration:
 
 | Item | Value in the twin |
 |---|---|
-| Trays | 12 sieve trays, numbered 1 (top) to 12 (bottom); stage 0 is the condenser and reflux splitter, stage 13 the reboiler |
+| Trays | 14 sieve trays, numbered 1 (top) to 14 (bottom); stage 0 is the condenser and reflux splitter, stage 15 the reboiler |
 | Diameter, tray spacing, weir height | 150 mm, 200 mm, 25 mm |
 | Feed tray | 5 |
 | Tray holes | 2 mm, 4 % open area |
@@ -124,12 +124,12 @@ When you click a piece of equipment, the two right-hand panels are replaced by i
 
 **The rendering is consistent with the model.** The equipment that is drawn is the equipment that is modelled:
 
-- The column has one glass section and one tray per model tray (12), at the model's diameter and tray spacing, with the feed line entering at the model's feed tray.
+- The column has one glass section and one tray per model tray (14), at the model's diameter and tray spacing, with the feed line entering at the model's feed tray.
 - On each tray the clear liquid, the froth, the downcomer liquid, the bubbles and any weeping drops follow the tray's hydraulic variables. Liquid is coloured by its ethanol content, and particles show the vapour and liquid traffic.
 - The reflux splitter is a swinging funnel that spends the fraction R/(R+1) of each cycle returning liquid to the column, and a plume at the condenser vent appears when the condenser cannot condense all the vapour.
 - The feed tank and the product receivers are displays filled from the integrated flows, not part of the column model. The room and the support structure are not drawn.
 
-**Sensor markers.** Each of the eleven sensors has a tap point, a leader line and a tag at its location, showing the last value that *arrived* in the historian. The marker is green when healthy, red when a fault is injected, amber when no recent data has arrived, and grey when the sensor is excluded from the estimator. Tray-temperature tags of the plant model appear only when you zoom in.
+**Sensor markers.** Each of the twelve sensors has a tap point, a leader line and a tag at its location, showing the last value that *arrived* in the historian. The marker is green when healthy, red when a fault is injected, amber when no recent data has arrived, and grey when the sensor is excluded from the estimator. Tray-temperature tags of the plant model appear only when you zoom in.
 
 **Five views of the same state** (switch above the column):
 
@@ -149,19 +149,19 @@ The Uncertainty view uses only quantities that a real twin would have: it does n
 
 The left panel lists five scripted runs. In this published file the operator does not move sliders: set-points, faults and network settings change **only through the scenarios**, and the settings shown on the Digital twin pages are read-only.
 
-Every scenario starts the same way: the plant is reset; the MPC is put in control with set-points of **88.5 % ABV** for the distillate and **0.05 % ABV** for the bottoms, no faults and the default information-flow settings; and the plant is integrated for **8 h** to settle. Then the events play at fixed times. A progress bar shows the elapsed time; **Stop** resets the plant to the baseline and **Restart** runs the scenario again. Each event is written to the event log and marked on the key-variable plots. Measurement noise is random, so runs differ slightly.
+Every scenario starts the same way: the plant is reset; the MPC is put in control with set-points of **90.0 % ABV** for the distillate and **0.05 % ABV** for the bottoms, no faults and the default information-flow settings; and the plant is integrated for **8 h** to settle. The distillate set-point is 90.0 % ABV because the 14-tray column makes more than 88.5 % ABV at the lowest reboiler duty that the MPC may use (8.5 kW), so a lower set-point could not be held together with the bottoms set-point. Then the events play at fixed times. A progress bar shows the elapsed time; **Stop** resets the plant to the baseline and **Restart** runs the scenario again. Each event is written to the event log and marked on the key-variable plots. Measurement noise is random, so runs differ slightly.
 
 | # | Kind and title | Scripted events (time after the start) | Length | Watch buttons |
 |---|---|---|---|---|
-| 1 | Set-point change: *Stronger distillate* | +5 min: distillate set-point 88.5 → 89.5 % ABV | 150 min | Distillate trend, MPC plan, Decision logic |
+| 1 | Set-point change: *Stronger distillate* | +5 min: distillate set-point 90.0 → 91.0 % ABV | 150 min | Distillate trend, MPC plan, Decision logic |
 | 2 | Sensor fault: *Distillate analyser reads high* | +5 min: AI-301 gets a +2 % ABV offset; +65 min: it is recalibrated | 150 min | Distillate trend, Sensors, Solver fit χ²/n |
 | 3 | Disturbance: *Weaker feed from upstream* | +5 min: feed ethanol set to 7 mol %, unmeasured | 180 min | Feed estimate, Bottoms trend, Process flow |
-| 4 | Information flow: *Slow computer, lossy network* | +5 min: MHE takes 60 s and MPC 90 s (more than the 120 s cycle), 20 % of packets are lost, MPC limited to 80 iterations; +15 min: distillate set-point 88.5 → 89.5 % ABV | 150 min | Timing, Solver diagnostics, Information flow |
+| 4 | Information flow: *Slow computer, lossy network* | +5 min: MHE takes 60 s and MPC 90 s (more than the 120 s cycle), 20 % of packets are lost, MPC limited to 80 iterations; +15 min: distillate set-point 90.0 → 91.0 % ABV | 150 min | Timing, Solver diagnostics, Information flow |
 | 5 | Equipment fault: *Cooling-water outage* | +5 min: cooling water fails; +20 min: it is restored | 240 min | Process flow, Distillate trend, Decision logic |
 
 The scenarios are meant to show, in order: how an MPC paces moves with analysers that report late; how an estimator limits the damage of a biased analyser; how an unmeasured feed composition is inferred; what late and missing information does (skipped cycles, valves held); and what happens when the plant leaves the range of the internal model, which has no condenser.
 
-> **Check of the published file.** Scenario 1 was run on the published file for this README and behaved as its summary says. The 8 h of settling ended in normal operation (no alarm) with R ≈ 4.7 and Q ≈ 8.7 kW, just above the lower duty limit of 8.5 kW. About three hours after the set-point change the distillate analyser read 89.5 % ABV (estimate 89.3 %), the bottoms analyser read 0.05 % ABV, and the inputs had moved to R ≈ 7.4 and Q ≈ 11.4 kW. Over the 331 control cycles of that run there were no overruns and no failures; 25 MHE solves and 3 MPC solves were flagged "not converged", none of them in the last 100 minutes. Your numbers will differ slightly because of the random noise.
+> **Check of the published file.** Scenario 1 was run three times on the published file for this README, in a headless browser: the scenario was started with its button, and the plant was then advanced with the page's own integrator. It behaved as its summary says. The 8 h of settling ended in normal operation (no alarm) with R ≈ 5.1 to 5.5 and Q ≈ 8.5 to 8.8 kW, at or just above the lower duty limit of 8.5 kW. Three hours after the set-point change the distillate analyser read 91.0 to 91.2 % ABV while the true distillate was 90.8 to 90.9 % ABV, the bottoms analyser read 0.05 % ABV, and the inputs had moved to R ≈ 9.0 to 9.4 and Q ≈ 13.2 to 13.6 kW: the target is approached slowly and the true value was still 0.1 to 0.2 % ABV below it. Over the 332 control cycles of each run there were no overruns and no failures; 25 to 28 MHE solves and 1 to 6 MPC solves were flagged "not converged", all but one of them during the 8 h of settling. Your numbers will differ slightly because of the random noise.
 
 ---
 
@@ -204,7 +204,7 @@ There are no interlocks: the twin raises alarms but never trips the plant.
 
 The **Case studies** page lists four questions. **Run** answers a question with new closed-loop simulations (plant, sensors, network, MHE and MPC) on copies of the column, so the twin on screen is not disturbed. The answer is given in words with the numbers behind it, a table and charts, and the page states the criterion and the assumptions. Nothing is stored in the file: every number is computed when you press Run. A run takes about 10 to 45 s.
 
-Every run starts from the same baseline: the default column, settled for 8 h with the MPC in control at set-points of 88.5 and 0.05 % ABV. Sensor noise, weather and network jitter use seeded random numbers (the seed is shown on the page), so a run gives the same numbers every time in the same browser.
+Every run starts from the same baseline: the default column, settled for 8 h with the MPC in control at set-points of 90.0 and 0.05 % ABV. Sensor noise, weather and network jitter use seeded random numbers (the seed is shown on the page), so a run gives the same numbers every time in the same browser.
 
 | # | Question | What is run | Criterion |
 |---|---|---|---|
@@ -213,7 +213,7 @@ Every run starts from the same baseline: the default column, settled for 8 h wit
 | 3 | How well does the twin know the tray compositions that no sensor measures? | A set-point step; the MHE estimate of every stage is compared with the plant model at every cycle | Root-mean-square error per stage, and how often the 90 % band of the estimate contains the true value |
 | 4 | Can we detect anomalies from the data? | One normal training run (360 min), one normal test run and six test runs with one fault each (120 min, fault at 30 min) | Detection rate, detection delay and false-alarm rate, at limits set on the training run |
 
-**Anomaly detection and its data set (question 4).** The six faults are a thermometer that reads high, one that drifts and one that is stuck, a distillate analyser that reads high, a weaker feed that is not measured, and a loss of tray efficiency. Two detectors are run by default: **PCA monitoring** (Hotelling T² and SPE on the eleven sensors as delivered to the control system and the two commanded inputs) and the **MHE fit statistic** χ²/n. Both use limits at the 99 % quantile of the training run and raise an alarm after three consecutive rows above a limit. The page reports, for each fault, whether it was detected and after how long, the false-alarm rate on fault-free rows, and a chart of each statistic against its limit with the onset marked. Missed detections are reported as such.
+**Anomaly detection and its data set (question 4).** The six faults are a thermometer that reads high, one that drifts and one that is stuck, a distillate analyser that reads high, a weaker feed that is not measured, and a loss of tray efficiency. Two detectors are run by default: **PCA monitoring** (Hotelling T² and SPE on the twelve sensors as delivered to the control system and the two commanded inputs) and the **MHE fit statistic** χ²/n. Both use limits at the 99 % quantile of the training run and raise an alarm after three consecutive rows above a limit. The page reports, for each fault, whether it was detected and after how long, the false-alarm rate on fault-free rows, and a chart of each statistic against its limit with the onset marked. Missed detections are reported as such.
 
 The same runs can be downloaded, so that you can test your own detector on them:
 
@@ -227,9 +227,15 @@ The same runs can be downloaded, so that you can test your own detector on them:
 
 To try blind detection, use only the training file and the BLIND file, and then score your alarms against the ground-truth file with the metrics defined there. The data are simulated by the twin. The data set is meant for comparing fault-detection algorithms on the same runs; it is not an established benchmark.
 
-**Notebooks.** Two buttons at the top of the page download a Jupyter notebook each: **Notebook · Pyomo** (Python) and **Notebook · JuMP** (Julia). Both contain the reduced column model of the estimator and the controller, with the parameter values written by the twin at the time of export, and one section per question. Questions 1 to 3 are solved with the reduced model as the plant (optimal control and moving horizon estimation with Ipopt), so their numbers differ from those of the page, which come from the closed loop on the detailed plant model; each notebook says what differs. Question 4 loads the downloaded files, runs the PCA detector with plain linear algebra and scores it against the ground-truth file. The notebooks need Ipopt and the packages named in their first section.
+**Notebooks.** Two buttons at the top of the page download a Jupyter notebook each: **Notebook · Pyomo** (Python) and **Notebook · JuMP** (Julia). Each contains, with the parameter values written by the twin at the time of export and with the equations stated before the code:
 
-> **Check of the notebooks.** Both notebooks, as downloaded from the published file together with the data-set files, were executed from the first cell to the last (Pyomo with Ipopt; JuMP with Ipopt). The two notebooks gave the same numbers for all four questions to at least six significant digits. For question 4 they reproduced the detection rates, the mean detection delays and the false-alarm rates of the page exactly. For questions 1 to 3 the notebooks do not reproduce the numbers of the page, for the reasons given in each notebook: for example, for the set-point step of +1.0 % ABV the page gave 53 min and the notebooks 66 min, and in both the step of −1.0 % ABV was not completed because the duty reached its lower limit of 8.5 kW.
+- the **plant model** of the twin (stage balances, NRTL equilibrium, tray efficiency, enthalpies, tray hydraulics, operating limits, reboiler, condenser, feed and heat loss);
+- the **reduced model**, the **MHE**, the **MPC** and the **information flow** of the twin (sensors with their noise and delays, the network, the timing of the control cycle);
+- one section per question.
+
+Questions 1 to 3 run the same closed loop as the page: the plant is the detailed model, the estimator and the controller are the twin's MHE and MPC on the reduced model, with the same sampling and the same seeded random numbers. This part is plain Python or plain Julia, written line by line as in the twin. Each of these questions is followed by a *reference* computed with the reduced model written in Pyomo or JuMP and solved with Ipopt (optimal control with a perfect model; estimation with data from the reduced model); the reference numbers are not those of the page, and each notebook says what differs. Question 4 loads the downloaded files, runs the PCA detector with plain linear algebra and scores it against the ground-truth file. The Pyomo notebook takes about 7 min to run and the JuMP notebook about 4 min; they need Ipopt and the packages named in their first section.
+
+> **Check of the notebooks.** Both notebooks, as downloaded from the published file together with the data-set files, were executed from the first cell to the last without errors (Pyomo notebook: 412 s; JuMP notebook: 201 s). For questions 1 to 3, the 111 quantities that the page reports (settling times, times to 90 % of the change, inputs, product strengths, deviations, estimation error and coverage of the 90 % band for every stage, parameter estimates) were compared between the case-study code of the twin, run in Node.js to keep all digits, and the two notebooks. All times, counts and coverages are identical. The other numbers agree to a relative difference of at most 6 × 10⁻⁵ (four significant digits or better): for example, with fixed inputs the distillate ends at 81.96967 % ABV in the twin, 81.96969 in the Pyomo notebook and 81.96957 in the JuMP notebook. The agreement is not exact to the last digit because exp, log and powers round differently in JavaScript, Python and Julia, and the closed loop carries these differences forward; the twin itself differs by a similar amount between JavaScript engines (Node.js and Chrome). The numbers displayed by the page in Chrome equal those of the notebooks at the displayed precision. For question 4 the notebooks reproduced the detection rates, the mean detection delays and the false-alarm rates of the page exactly. The reference parts of the two notebooks agree with each other to at least ten significant digits.
 
 ---
 
@@ -249,12 +255,12 @@ Every equation the plant model solves, in seven numbered blocks, each followed b
 
 ### 3 · Sensors
 
-A table of the eleven sensors: period, internal delay, noise, last value received, true value now (which only a simulator can show), age of the data, packets sent and lost, whether the MHE uses the sensor, and its fault state.
+A table of the twelve sensors: period, internal delay, noise, last value received, true value now (which only a simulator can show), age of the data, packets sent and lost, whether the MHE uses the sensor, and its fault state.
 
 | Tag | Measurement | Period | Delay | Noise (s.d.) |
 |---|---|---|---|---|
-| TI-101, 103, 105, 107, 109, 111 | Temperature of the odd trays | 5 s | 0 | 0.1 °C |
-| TI-113 | Reboiler temperature | 5 s | 0 | 0.1 °C |
+| TI-101, 103, 105, 107, 109, 111, 113 | Temperature of the odd trays | 5 s | 0 | 0.1 °C |
+| TI-115 | Reboiler temperature | 5 s | 0 | 0.1 °C |
 | FI-201 | Reflux flow | 5 s | 0 | 0.004 mol/s |
 | FI-202 | Distillate flow | 5 s | 0 | 0.0008 mol/s |
 | AI-301 | Distillate analyser (GC) | 300 s | 240 s | 0.3 % ABV |
@@ -289,7 +295,7 @@ Four views: **Results** (the three estimated parameters against the plant's true
 
 The estimator, as coded:
 
-- **Unknowns:** the composition of every stage at the start of the window (14 values for this column) and three parameters: the boil-up factor η, the tray efficiency E and the feed composition z<sub>F</sub>, bounded by 0.5 ≤ η ≤ 1.4, 0.15 ≤ E ≤ 1 and 0.01 ≤ z<sub>F</sub> ≤ 0.45.
+- **Unknowns:** the composition of every stage at the start of the window (16 values for this column) and three parameters: the boil-up factor η, the tray efficiency E and the feed composition z<sub>F</sub>, bounded by 0.5 ≤ η ≤ 1.4, 0.15 ≤ E ≤ 1 and 0.01 ≤ z<sub>F</sub> ≤ 0.45.
 - **Window:** the last 10 cycles (20 min). Measurements are matched by the time they were *taken*; missing samples (dropout, packet loss, late analyser results) drop out of the sum.
 - **Objective:** weighted least squares of measurement residuals, plus an arrival cost that ties the window-start state and the parameters to the previous solution moved one sample forward. There is no process noise inside the window.
 - **Solution:** single shooting (the reduced model is simulated across the window), Gauss–Newton with Levenberg–Marquardt damping, a Jacobian by forward finite differences, a dense Cholesky solve of the normal equations, bounds enforced by clipping each step, at most 15 iterations.
@@ -333,10 +339,10 @@ The elements are those defined in the paper (data, physics, decisions, visualiza
 | Element | What it is | In this twin | Depth |
 |---|---|---|---|
 | **Data** | Measurements and external signals that inform the twin | Eleven sensors with sampling period, delay, noise and fault state; external data; a network with latency, jitter and packet loss; a historian | Synthetic sensors with realistic sampling, delays and failures; no data from a real column |
-| **Physics** | A model that predicts how the system responds | Dynamic MESH model on 14 stages with NRTL equilibrium, Murphree efficiency, tray hydraulics and limits, a condenser that vents when overloaded, wall heat losses | High: 28 differential states, real time in a browser |
+| **Physics** | A model that predicts how the system responds | Dynamic MESH model on 16 stages with NRTL equilibrium, Murphree efficiency, tray hydraulics and limits, a condenser that vents when overloaded, wall heat losses | High: 32 differential states, real time in a browser |
 | **Decisions** | Actions taken on the system | MPC of two outputs with two inputs, limits, delay compensation, offset-free correction and a fallback; a PI level loop | High |
 | **Visualization** | A realistic 3D rendering of the system | 3D column at the model geometry, driven by the model; five views; sensor markers; live PFD, network and logic diagrams; equations with live values | High |
-| **Inference** | Estimation of the unobserved state from observable data | Moving horizon estimation of 14 compositions and 3 parameters on a reduced model; posterior draws; temperature reliability by stage; forecast bands with a running check of their coverage; a fit statistic (χ²/n) that flags sensor faults and model mismatch | High |
+| **Inference** | Estimation of the unobserved state from observable data | Moving horizon estimation of 16 compositions and 3 parameters on a reduced model; posterior draws; temperature reliability by stage; forecast bands with a running check of their coverage; a fit statistic (χ²/n) that flags sensor faults and model mismatch | High |
 
 ### Equations, parameters and sources
 
@@ -384,10 +390,10 @@ All numerical code (the plant model, the thermodynamics, the reduced model, the 
 
 | Layer | Implementation |
 |---|---|
-| **Plant model** | Dynamic MESH model of a sieve-tray column. States: molar holdup and ethanol holdup on each of the 14 stages. Vapour flows from the stage energy balances, including the holdup term and wall heat loss. Explicit Euler with Δt = 0.1 s; everything else is algebraic and recomputed every step |
+| **Plant model** | Dynamic MESH model of a sieve-tray column. States: molar holdup and ethanol holdup on each of the 16 stages. Vapour flows from the stage energy balances, including the holdup term and wall heat loss. Explicit Euler with Δt = 0.1 s; everything else is algebraic and recomputed every step |
 | **Thermodynamics and trays** | NRTL activity coefficients and Antoine vapour pressures; bubble and dew points by Newton iteration; enthalpies with excess enthalpy; Murphree efficiency from the O'Connell correlation with an entrainment correction; Francis weir, tray pressure drop, flooding, weeping, downcomer backup |
-| **Reduced model** | Used by both the MHE and the MPC: constant molar overflow, constant tray holdups, one Murphree efficiency for all trays, equilibrium tabulated at the top pressure, boil-up V = ηQ/λ with λ = 40 kJ/mol. States: 14 liquid compositions. Explicit Euler with steps of 2 s (MHE) and 4 s (MPC) |
-| **Estimator** | Moving horizon estimation by single shooting, Gauss–Newton with Levenberg–Marquardt damping, finite-difference Jacobian, dense Cholesky; 17 unknowns; posterior draws from the Cholesky factor of JᵀJ |
+| **Reduced model** | Used by both the MHE and the MPC: constant molar overflow, constant tray holdups, one Murphree efficiency for all trays, equilibrium tabulated at the top pressure, boil-up V = ηQ/λ with λ = 40 kJ/mol. States: 16 liquid compositions. Explicit Euler with steps of 2 s (MHE) and 4 s (MPC) |
+| **Estimator** | Moving horizon estimation by single shooting, Gauss–Newton with Levenberg–Marquardt damping, finite-difference Jacobian, dense Cholesky; 19 unknowns; posterior draws from the Cholesky factor of JᵀJ |
 | **Controller** | MPC by successive linearization (finite-difference step responses of the reduced model) and a projected-gradient quadratic program with 10 unknowns, bounds and rate limits; output bias and state disturbance for offset-free control; delay compensation; fallback |
 | **Graphics and UI** | three.js scene with a live close-up camera; custom shaders for the computer-vision, thermal, uncertainty and X-ray views; HTML labels, SVG diagrams, canvas charts and KaTeX equations |
 
@@ -431,7 +437,7 @@ The exercises use only what the published file offers: the 3D column and inspect
 
 | Tag | Equipment | Tag | Equipment |
 |---|---|---|---|
-| C-100 | Column, 12 sieve trays | E-102 | Condenser |
+| C-100 | Column, 14 sieve trays | E-102 | Condenser |
 | TK-100 | Feed tank | D-101 | Reflux splitter |
 | P-101 | Feed pump | E-103 | Reboiler |
 | E-101 | Feed preheater | FV-102 | Bottoms valve |

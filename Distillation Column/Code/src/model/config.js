@@ -3,7 +3,7 @@
 
 export const DEFAULT_CONFIG = {
   geometry: {
-    nTrays: 12,              // sieve trays, numbered 1 (top) .. nTrays (bottom)
+    nTrays: 14,              // sieve trays, numbered 1 (top) .. nTrays (bottom)
     diameter: 0.15,          // m, column internal diameter (~6" glass sections, from the lab photo)
     traySpacing: 0.20,       // m
     weirHeight: 0.025,       // m

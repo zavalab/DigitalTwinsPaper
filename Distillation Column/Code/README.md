@@ -46,7 +46,7 @@ Other commands: `npm test` checks the physics, `npm run build` makes a static si
 ## Experiments without the browser
 
 ```bash
-node twin-tests/closed-loop.mjs spD=89.5 tauMHE=60 tauMPC=90
+node twin-tests/closed-loop.mjs spD=91.0 tauMHE=60 tauMPC=90
 ```
 
 Any setting in `Twin.cfg` can be given this way. To add a scenario, edit `src/ui/scenarios.js`.
@@ -65,7 +65,7 @@ Any setting in `Twin.cfg` can be given this way. To add a scenario, edit `src/ui
   * Operating limits: Fair jet flooding, Sinnott weep point, Bennett froth height and downcomer backup.
   * Reboiler: bottoms level is held by a PI controller.
   * Condenser: ε-NTU model, so it vents when cooling is insufficient. Reflux comes from a lab-style swinging-funnel splitter.
-* **Configuration** (`config.js`): all geometry and operating parameters live here. Defaults are 12 trays,
+* **Configuration** (`config.js`): all geometry and operating parameters live here. Defaults are 14 trays,
   150 mm ID (~6" glass sections, estimated from a lab photo), 200 mm spacing, 25 mm weirs, 2 mm holes at 4 % open area,
   18 L/h feed at 10 mol % ethanol, 10 kW reboiler (20 L) and R = 6.
 
@@ -76,7 +76,7 @@ The **2 · Physical model** tab lists every equation the code solves, then evalu
 These parameters were chosen without plant data. Fit them to your measurements, roughly in order of impact:
 
 1. Tray geometry (`config.js → geometry`) from the drawings.
-2. Murphree efficiency: use a fixed value or apply a multiplier to O'Connell. Fit it to the TI-101…112 temperature profile.
+2. Murphree efficiency: use a fixed value or apply a multiplier to O'Connell. Fit it to the TI-101…114 temperature profile.
 3. Wall heat-transfer coefficients (`heatLoss`). Fit them to the steady-state energy balance (Q<sub>R</sub> − Q<sub>C</sub> − preheat).
 4. Condenser UA. Fit it to the cooling-water ΔT.
 5. Downcomer and flooding correlation factors. Check them against observed flooding or ΔP.

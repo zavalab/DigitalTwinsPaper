@@ -27,7 +27,7 @@ The twins can be opened directly in a browser from <https://zavalab.github.io/Di
 - Distillation Column: <https://zavalab.github.io/DigitalTwins/distillation-column/>
 - Tennessee Eastman Process: <https://zavalab.github.io/DigitalTwins/tennessee-eastman/>
 
-The paper also describes a collection of fourteen twins for education and outreach, ChemE Digital Twins, which is available at <https://zavalab.github.io/DigitalTwins/ChemEDigitalTwins/>.
+The paper also describes a collection of twins for education and outreach, ChemE Digital Twins, which is available at <https://zavalab.github.io/DigitalTwins/ChemEDigitalTwins/>.
 
 ## Repository structure
 
