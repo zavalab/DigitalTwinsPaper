@@ -46,8 +46,8 @@ The twin is a single self-contained HTML page. Open it in any modern desktop bro
 5. **Break something.** In **Faults**, tick **IDV(6) A feed loss**. Alarms appear in the top bar. Within about 3–4 h of plant time the reactor pressure reaches 3000 kPa and the **Emergency shutdown** dialog appears. Click **Restart plant**.
 6. **Change what the 3D view shows** with the **3D view** switch at the top of the plant: **Thermal** colours the vessels and streams by their modeled temperatures; **Information** shows each control loop as data travelling from its transmitter to the control room and from there to its valve.
 7. **Degrade the data, not the plant.** In **Faults → Sensors & network**, add 120 s of network latency and 20 % packet loss, then step the TC-101 set-point: the process is unchanged, but control is worse because information arrives late or not at all.
-8. **Open the Labs** (white **Labs** button, or press **L**) for structured experiments: step testing, tuning, control-structure comparison, RGA, design optimization and hybrid modelling.
-9. **Open the Guide** (ⓘ **Guide**, or press **G**) for the purpose, audience and elements of the twin, how it was verified, the links to courses and a set of problems; open **∑ Equations** for the numbered model, the source of every parameter, the calibration against the published base case and the verification checks.
+8. **Open the Labs** (**Labs** button, or press **L**) for structured experiments: step testing, tuning, control-structure comparison, RGA, design optimization and hybrid modelling.
+9. **Open the Guide** (red **User Guide** button, or press **G**) for the purpose, audience and elements of the twin, how it was verified, the links to courses and a set of problems; open **Equations** for the numbered model, the source of every parameter, the calibration against the published base case and the verification checks.
 
 ---
 
@@ -93,7 +93,7 @@ The features that make TE a classic control problem are all present in the model
 
 | Area | What it is |
 |---|---|
-| **Top bar** (red) | Play/pause, plant clock, speed, ⏩ +1 h, Reset, ⓘ Guide, ∑ Equations, **Labs**, live alarm chips |
+| **Top bar** | Play/pause, plant clock, speed, +1 h, Reset, Digital twin, Information flow, Equations, Labs, live alarm chips, **User Guide** |
 | **3D view switch** (top of the plant) | Standard, Thermal or Information view |
 | **Left panel** | Tabs: **Operate** (set-points and scenarios), **Loops** (controller faceplates), **Faults** (IDV 1–15, sensor faults, network), **View** (view mode, display options and stream-colour legend) |
 | **Centre** | The 3D plant. Equipment labels can be clicked; instrument tags (e.g. `PI-7 2705 kPa`) and valve positions (e.g. `XMV10 41 %`) are live. |
@@ -253,10 +253,12 @@ With **a unit selected**, it shows unit-specific detail:
 
 - **Play/pause** (Space) and the **plant clock** (hh:mm:ss of plant time).
 - **Speed:** 1×, 10×, 60×, 300× or 1200× (1 s = 20 min). Reactor-temperature dynamics take minutes, while composition and inventory responses take hours, so use 300–1200× for composition and economic studies.
-- **⏩ +1 h** integrates one hour of plant time immediately.
-- **↺ Reset** restarts from the base-case steady state and clears disturbances.
-- **ⓘ Guide** (G): what the twin is and who it is for, its five elements and their depth, how it was designed and verified, links to courses with a set of problems (statements only), and references.
-- **∑ Equations** (E) opens the model panel. Every equation that the code solves is **numbered** and shown with **live values**:
+- **+1 h** integrates one hour of plant time immediately.
+- **Reset** restarts from the base-case steady state and clears disturbances.
+- **Digital twin** opens the Guide on its *Five elements* page: data, physics, decisions, visualization and inference in this twin, and the depth of each.
+- **Information flow** switches the 3D view between the Standard and the Information view (sensors, network, control system, actuators).
+- **User Guide** (G): what the twin is and who it is for, its five elements and their depth, how it was designed and verified, links to courses with a set of problems (statements only), and references.
+- **Equations** (E) opens the model panel. Every equation that the code solves is **numbered** and shown with **live values**:
   - kinetics (Arrhenius with partial-pressure power laws)
   - reactor vapour and liquid balances with interphase transfer
   - Antoine vapour pressures
@@ -446,7 +448,7 @@ They come from the lumped stripper and condenser balances and the single heat ca
 
 ### Verification checks
 
-Ten checks run on copies of the plant (∑ Equations → section 12, a few seconds). All pass:
+Ten checks run on copies of the plant (Equations → section 12, a few seconds). All pass:
 
 | Check | Result |
 |---|---|
@@ -494,7 +496,7 @@ The base case reproduces the published values closely (full comparison in sectio
 
 ## 11. Courses and suggested class exercises
 
-The Guide (ⓘ) lists the links to courses and eleven problems, one or more per course plus an integrative and a design problem. Only the statements are included.
+The Guide lists the links to courses and eleven problems, one or more per course plus an integrative and a design problem. Only the statements are included.
 
 ### Process Dynamics and Control (undergraduate)
 
