@@ -17,7 +17,7 @@
 # | **Physics** | Plant: detailed tray-by-tray model with hydraulics and energy balances. Estimator and controller: a reduced model | Section 3: the reduced model, equations (1) to (8). The detailed plant model is not reproduced |
 # | **Decisions** | MPC moves reflux ratio and reboiler duty every 120 s | Sections 5 and 6: optimal control with the same objective, limits and move size as the MPC, equations (9) and (10) |
 # | **Visualization** | 3D column driven by the model, with five views | Plots of the trajectories only. The 3D rendering is not reproduced |
-# | **Inference** | MHE estimates all tray compositions and three parameters; fault detection from data | Section 7: moving horizon estimation, equation (11). Section 8: PCA monitoring, equation (12) |
+# | **Inference** | MHE estimates all tray compositions and three parameters; anomaly detection from data | Section 7: moving horizon estimation, equation (11). Section 8: PCA monitoring, equation (12) |
 #
 # **What to expect when comparing with the twin.** The Case studies page runs the whole closed loop on the detailed
 # plant model, with sensor delays, noise and an estimator that does not know the plant exactly. Sections 5 to 7 use
@@ -435,7 +435,7 @@ for k, c in (("eta", "C0"), ("E", "C2")): ax[2].plot(tt, [e[k] for e in est], c,
 ax[2].set_xlabel("minutes"); ax[2].legend(); plt.tight_layout(); plt.show()
 
 # %% [markdown]
-# ## 8. Question 4. Can we detect faults from the data?
+# ## 8. Question 4. Can we detect anomalies from the data?
 #
 # This section uses the data set written by the Case studies page (question 4, the download buttons). Put these files
 # in the folder of the notebook:
@@ -446,7 +446,7 @@ ax[2].set_xlabel("minutes"); ax[2].legend(); plt.tight_layout(); plt.show()
 #   dictionary; the metrics; and the scores of the two detectors of the page.
 #
 # The file names are in the parameter cell (P["fd"]["files"]). The data are simulated by the twin and are meant for
-# comparing fault-detection algorithms on the same runs. They are not an established benchmark.
+# comparing anomaly-detection algorithms on the same runs. They are not an established benchmark.
 #
 # **Detector: PCA monitoring.** This is linear algebra, so plain numpy is used and no optimizer is needed. The columns
 # (11 sensors as delivered to the control system and the two commanded inputs) are standardised with the training

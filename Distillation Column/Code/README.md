@@ -37,7 +37,7 @@ Other commands: `npm test` checks the physics, `npm run build` makes a static si
 | `src/twin/` | `twin.js` (sensors, network, control cycle), `reduced.js` (internal model), `mhe.js`, `mpc.js` |
 | `src/scene/` | 3D plant, sensor markers, computer vision, thermal vision |
 | `src/ui/` | Panels, diagrams, plots, scenarios |
-| `src/casestudies.js`, `src/ui/casepage.js` | Case studies: questions answered by fresh closed-loop runs, and the fault-detection data set |
+| `src/casestudies.js`, `src/ui/casepage.js` | Case studies: questions answered by fresh closed-loop runs, and the anomaly-detection data set |
 | `src/notebooks.js`, `src/notebooks/` | Export of the Pyomo and JuMP notebooks |
 | `tests/`, `twin-tests/` | Physics checks and closed-loop experiments |
 | `build-single.mjs` | Single-file build |
