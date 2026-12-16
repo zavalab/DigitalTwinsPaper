@@ -1,0 +1,156 @@
+  <div id="viewport"></div>
+
+  <header id="topbar">
+    <div class="badge">
+      <span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="btext"><b>TEP Lab</b><small>Off-line digital twin · teaching</small></span>
+    </div>
+    <div class="brand"><b>Tennessee Eastman Process</b><span class="sub" id="modeTxt">Base case · Mode 1 (G/H ≈ 50/50)</span></div>
+    <div class="clock">
+      <button id="btnPlay" title="Play / pause (space)">❚❚</button>
+      <div class="clockface">
+        <span class="clk-lbl">PLANT TIME <i id="runState">● running</i></span>
+        <span id="simTime">00:00:00</span>
+      </div>
+      <div class="speedbox">
+        <span class="clk-lbl">SPEED</span>
+        <select id="speed" title="Simulation speed">
+          <option value="1">1× · real time</option><option value="10">10× · 1 s = 10 s</option><option value="60" selected>60× · 1 s = 1 min</option>
+          <option value="300">300× · 1 s = 5 min</option><option value="1200">1200× · 1 s = 20 min</option>
+        </select>
+      </div>
+      <button id="btnFF" title="Integrate 1 h of plant time now">⏩ +1 h</button>
+      <button id="btnReset" title="Restart from the base-case steady state">↺ Reset</button>
+      <button id="btnGuide" title="What this twin is, who it is for, how it was built and verified (G)">ⓘ Guide</button>
+      <button id="btnEq" title="Model equations with live values, parameter sources and verification (E)">∑ Equations</button>
+      <button id="btnLab" class="labbtn" title="Process control, design and hybrid-modelling labs (L)">Labs</button>
+    </div>
+    <div id="alarms"></div>
+  </header>
+
+  <aside id="left" class="panel">
+    <nav class="ptabs" data-group="left">
+      <button data-tab="operate" class="on">Operate</button><button data-tab="loops">Loops</button><button data-tab="faults">Faults</button><button data-tab="view">View</button>
+    </nav>
+
+    <div class="tabpage" data-group="left" data-page="operate">
+      <p class="hint">Set-points of the plant-wide control system. Every change is logged and marked on the trends.</p>
+      <div id="spList"></div>
+      <details>
+        <summary>Hand-set valves</summary>
+        <label>Compressor recycle valve <output id="o_xmv5"></output> %<input type="range" id="xmv5" min="0" max="100" step="0.5"></label>
+        <label>Agitator speed <output id="o_xmv12"></output> %<input type="range" id="xmv12" min="0" max="100" step="1"></label>
+      </details>
+      <h4>Scenarios</h4>
+      <div class="presets">
+        <button data-preset="base">Base case</button>
+        <button data-preset="prodDown">Production −15 %</button>
+        <button data-preset="prodUp">Production +8 %</button>
+        <button data-preset="gh6040">G/H 60/40</button>
+        <button data-preset="gh4060">G/H 40/60</button>
+        <button data-preset="pLow">Pressure −100 kPa</button>
+      </div>
+    </div>
+
+    <div class="tabpage" data-group="left" data-page="loops" hidden>
+      <p class="hint">Decentralized PI control. Switch a loop to <b>MAN</b> to drive its valve by hand.</p>
+      <div id="loopList"></div>
+    </div>
+
+    <div class="tabpage" data-group="left" data-page="faults" hidden>
+      <p class="hint">The 15 classic TEP disturbances (IDV). Switch one on and watch the alarms, the 3D view and the trends.</p>
+      <div id="idvList"></div>
+      <button id="btnClearIdv" class="wide">Clear all disturbances</button>
+      <h4>Sensors &amp; network</h4>
+      <p class="hint">The data flows of the plant: a faulty transmitter reports a wrong value, and the network delays or loses the packets on their way to the control system. The process itself is unchanged.</p>
+      <label>Sensor<select id="sfSensor"></select></label>
+      <div class="sfrow"><label>Fault<select id="sfType"><option value="bias">bias</option><option value="drift">drift (per hour)</option><option value="stuck">stuck at last value</option><option value="zero">failed (reads 0)</option></select></label><label>Size <span id="sfUnit"></span><input type="number" id="sfMag" step="any" value="2"></label></div>
+      <div class="dsbtns"><button id="sfApply">Apply fault</button><button id="sfClear">Restore all sensors</button></div>
+      <div id="sfList" class="note"></div>
+      <label>Network latency <output id="o_netDelay">0</output> s<input type="range" id="netDelay" min="0" max="300" step="5" value="0"></label>
+      <label>Packet loss <output id="o_netLoss">0</output> %<input type="range" id="netLoss" min="0" max="60" step="1" value="0"></label>
+      <div id="netStat" class="note">Ideal network: every measurement arrives at once.</div>
+    </div>
+
+    <div class="tabpage" data-group="left" data-page="view" hidden>
+      <h4>What the 3D view shows</h4>
+      <div class="viewpick" id="viewPick"><button data-mode="standard" class="on">Standard</button><button data-mode="thermal">Thermal</button><button data-mode="info">Information</button></div>
+      <div id="viewLegend" class="note"></div>
+      <label class="row"><input type="checkbox" id="optEst" checked> Twin estimates in the scene</label>
+      <label class="row"><input type="checkbox" id="optFlows" checked> Animated stream flows</label>
+      <label class="row"><input type="checkbox" id="optCut" checked> Cut-away vessels</label>
+      <label class="row"><input type="checkbox" id="optTags" checked> Instrument tags</label>
+      <label class="row"><input type="checkbox" id="optValves" checked> Valve positions</label>
+      <label class="row"><input type="checkbox" id="optLabels" checked> Equipment names</label>
+      <label class="row"><input type="checkbox" id="optSpin"> Slow orbit</label>
+      <p class="hint">Click equipment to inspect it · double-click to fly there · Esc to go back · E for equations · Space to pause.</p>
+      <h4>Stream colours</h4>
+      <div class="legend" id="legend"></div>
+    </div>
+  </aside>
+
+  <main id="stage"></main>
+  <div id="viewbar"><span class="sb-lbl">3D view</span><span class="sb-modes" id="sbModes"><button data-mode="standard" class="on" title="Equipment and streams">Standard</button><button data-mode="thermal" title="Vessels and streams coloured by modeled temperature">Thermal</button><button data-mode="info" title="Measurements travelling to the control room and commands to the valves">Information</button></span></div>
+  <div id="stagebar">
+    <div class="sb-views">
+      <span class="sb-lbl">View</span>
+      <button data-view="overview" class="on">Plant</button><button data-view="feeds">Feeds</button><button data-view="reactor">Reactor</button><button data-view="condenser">Condenser</button><button data-view="separator">Separator</button><button data-view="compressor">Compressor</button><button data-view="stripper">Stripper</button><button data-view="purge">Flare</button>
+    </div>
+  </div>
+
+  <aside id="right" class="panel">
+    <div class="card insetcard" hidden>
+      <h3 id="inspTitle"></h3>
+      <div id="inset" class="inset"></div>
+    </div>
+    <div id="inspector" class="card"></div>
+    <div id="charts" class="card">
+      <nav class="ptabs" data-group="charts">
+        <button data-tab="trends" class="on">Trends</button><button data-tab="comp">Analyzers</button><button data-tab="valves">Valves</button><button data-tab="events">Events</button>
+      </nav>
+      <div class="tabpage cpage" data-group="charts" data-page="trends">
+        <div class="trendopts">
+          <select id="trendKey">
+            <option value="reactor">Reactor</option><option value="sepstrip">Separator &amp; stripper</option><option value="product">Product</option>
+            <option value="feeds">Feeds</option><option value="gasloop">Gas loop &amp; purge</option><option value="valves">Key valves</option><option value="cost">Economics</option>
+          </select>
+          <button id="btnFc" class="small" title="Run the twin 2 h ahead from the current state">Forecast 2 h</button>
+          <select id="trendWin"><option value="1">last 1 h</option><option value="4" selected>last 4 h</option><option value="12">last 12 h</option><option value="48">last 48 h</option></select>
+        </div>
+        <canvas id="chTrend"></canvas>
+      </div>
+      <div class="tabpage cpage" data-group="charts" data-page="comp" hidden><div id="compView"></div></div>
+      <div class="tabpage cpage" data-group="charts" data-page="valves" hidden><div id="valveView"></div></div>
+      <div class="tabpage cpage" data-group="charts" data-page="events" hidden><div class="eventlog"><ol id="eventLog"></ol></div></div>
+    </div>
+  </aside>
+
+  <div id="trip" hidden>
+    <div class="tripbox">
+      <div class="trip-h">Emergency shutdown</div>
+      <div id="tripWhy"></div>
+      <p>The interlock system isolated the feeds. Restore the plant from the base-case steady state, or look back through the trends to see what led here.</p>
+      <div class="tripbtns"><button id="btnTripReset" class="primary">↺ Restart plant</button><button id="btnTripClose">Inspect first</button></div>
+    </div>
+  </div>
+
+  <div id="eqPanel" hidden>
+    <div class="eqtop"><h3>∑ Model <small>— numbered equations with live values · parameters and their sources · sensors · calibration · verification</small></h3><button id="eqClose">✕</button></div>
+    <div id="eqBody"></div>
+  </div>
+  <div id="guidePanel" hidden>
+    <div class="eqtop"><h3>ⓘ Guide <small>— what this twin is, who it is for, and how it was built and verified</small></h3><button id="guideClose">✕</button></div>
+    <nav class="ptabs labtabs" data-group="guide">
+      <button data-tab="about" class="on">About</button><button data-tab="elements">Five elements</button><button data-tab="verify">Design &amp; verification</button><button data-tab="courses">Courses &amp; problems</button><button data-tab="refs">References</button>
+    </nav>
+    <div id="guideBody"></div>
+  </div>
+  <div id="labPanel" hidden>
+    <div class="eqtop"><h3>Labs <small>— experiments run on copies of the live plant, so the plant keeps running</small></h3><button id="labClose">✕</button></div>
+    <nav class="ptabs labtabs" data-group="lab">
+      <button data-tab="ident" class="on">Step test &amp; identification</button><button data-tab="tune">Loop tuning</button><button data-tab="struct">Control structure &amp; RGA</button><button data-tab="design">Design &amp; optimization</button><button data-tab="hybrid">Hybrid twin &amp; soft sensor</button>
+    </nav>
+    <div id="labBody"></div>
+  </div>
+  <div id="busy" hidden>Integrating one hour of plant time…</div>
+  <div id="hoverTip" hidden></div>
