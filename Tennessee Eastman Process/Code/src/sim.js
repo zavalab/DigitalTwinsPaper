@@ -42,10 +42,10 @@ export const K = {
 };
 export const K0 = JSON.parse(JSON.stringify(K));
 // Stream compositions of fresh feeds
-const X1 = [0.9999, 0.0001, 0, 0, 0, 0, 0, 0];
-const X2 = [0, 0.0001, 0, 0.9999, 0, 0, 0, 0];
-const X3 = [0, 0, 0, 0, 0.9999, 0.0001, 0, 0];
-const X4 = [0.485, 0.005, 0.510, 0, 0, 0, 0, 0];
+export const X1 = [0.9999, 0.0001, 0, 0, 0, 0, 0, 0];
+export const X2 = [0, 0.0001, 0, 0.9999, 0, 0, 0, 0];
+export const X3 = [0, 0, 0, 0, 0.9999, 0.0001, 0, 0];
+export const X4 = [0.485, 0.005, 0.510, 0, 0, 0, 0, 0];
 
 export const XMV = [
   { tag: 'XMV1', name: 'D feed', unit: 'kg/h', base: 63.053 },
@@ -178,7 +178,7 @@ export const SENSOR_FAULTS = { bias: 'bias', drift: 'drift (per hour)', stuck: '
 const sum = (a) => a.reduce((s, v) => s + v, 0);
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 function gauss(rng) { let u = 0, v = 0; while (!u) u = rng(); while (!v) v = rng(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
-function mulberry(a) { return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+export function mulberry(a) { return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
 // Rachford–Rice flash of a molar flow vector f at T, P; A,B,C non-condensable.
 export function flash(f, T, P, gam) {

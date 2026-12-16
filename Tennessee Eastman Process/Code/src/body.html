@@ -3,9 +3,9 @@
   <header id="topbar">
     <div class="badge">
       <span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>
-      <span class="btext"><b>TEP Lab</b><small>Off-line digital twin · teaching</small></span>
+      <span class="btext"><b>Tennessee Eastman Process</b></span>
     </div>
-    <div class="brand"><b>Tennessee Eastman Process</b><span class="sub" id="modeTxt">Base case · Mode 1 (G/H ≈ 50/50)</span></div>
+    <div class="brand"><span class="sub" id="modeTxt">Base case · Mode 1 (G/H ≈ 50/50)</span></div>
     <div class="clock">
       <button id="btnPlay" title="Play / pause (space)">❚❚</button>
       <div class="clockface">
@@ -13,19 +13,22 @@
         <span id="simTime">00:00:00</span>
       </div>
       <div class="speedbox">
-        <span class="clk-lbl">SPEED</span>
+        <span class="clk-lbl">SPEED-UP</span>
         <select id="speed" title="Simulation speed">
           <option value="1">1× · real time</option><option value="10">10× · 1 s = 10 s</option><option value="60" selected>60× · 1 s = 1 min</option>
           <option value="300">300× · 1 s = 5 min</option><option value="1200">1200× · 1 s = 20 min</option>
         </select>
       </div>
-      <button id="btnFF" title="Integrate 1 h of plant time now">⏩ +1 h</button>
-      <button id="btnReset" title="Restart from the base-case steady state">↺ Reset</button>
-      <button id="btnGuide" title="What this twin is, who it is for, how it was built and verified (G)">ⓘ Guide</button>
-      <button id="btnEq" title="Model equations with live values, parameter sources and verification (E)">∑ Equations</button>
+      <button id="btnFF" title="Integrate 1 h of plant time now">+1 h</button>
+      <button id="btnReset" title="Restart from the base-case steady state">Reset</button>
+      <button id="btnDT" title="The five elements of the digital twin: data, physics, decisions, visualization, inference">Digital twin</button>
+      <button id="btnNet" title="Information flow: sensors, network, control system and actuators shown on the plant">Information flow</button>
+      <button id="btnCase" title="Questions about the plant, answered by running the twin">Case studies</button>
+      <button id="btnEq" title="Model equations with live values, parameter sources and verification (E)">Equations</button>
       <button id="btnLab" class="labbtn" title="Process control, design and hybrid-modelling labs (L)">Labs</button>
     </div>
     <div id="alarms"></div>
+    <div id="guideBox"><span id="guideTip">Start here<svg width="34" height="16" viewBox="0 0 34 16" aria-hidden="true"><path d="M2 8 H27 M20 2 L28 8 L20 14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><button id="btnGuide" class="guide-btn" title="What this twin is, who it is for, how it was built and verified (G)">User Guide</button></div>
   </header>
 
   <aside id="left" class="panel">
@@ -74,7 +77,7 @@
 
     <div class="tabpage" data-group="left" data-page="view" hidden>
       <h4>What the 3D view shows</h4>
-      <div class="viewpick" id="viewPick"><button data-mode="standard" class="on">Standard</button><button data-mode="thermal">Thermal</button><button data-mode="info">Information</button></div>
+      <div class="viewpick" id="viewPick"><button data-mode="standard" class="on">Standard</button><button data-mode="cv">Computer vision</button><button data-mode="thermal">Thermal vision</button><button data-mode="xray">X-ray</button><button data-mode="info">Information</button></div>
       <div id="viewLegend" class="note"></div>
       <label class="row"><input type="checkbox" id="optEst" checked> Twin estimates in the scene</label>
       <label class="row"><input type="checkbox" id="optFlows" checked> Animated stream flows</label>
@@ -90,7 +93,7 @@
   </aside>
 
   <main id="stage"></main>
-  <div id="viewbar"><span class="sb-lbl">3D view</span><span class="sb-modes" id="sbModes"><button data-mode="standard" class="on" title="Equipment and streams">Standard</button><button data-mode="thermal" title="Vessels and streams coloured by modeled temperature">Thermal</button><button data-mode="info" title="Measurements travelling to the control room and commands to the valves">Information</button></span></div>
+  <div id="viewbar"><span class="sb-lbl">3D view</span><span class="sb-modes" id="sbModes"><button data-mode="standard" class="on" title="Equipment and streams">Standard</button><button data-mode="cv" title="The rendered image reduced to brightness and edges, with the measurements of the model">Computer vision</button><button data-mode="thermal" title="Vessels and streams coloured by modeled temperature">Thermal vision</button><button data-mode="xray" title="Translucent rendering on a dark background: the internals show through the walls">X-ray</button><button data-mode="info" title="Measurements travelling to the control room and commands to the valves">Information</button></span></div>
   <div id="stagebar">
     <div class="sb-views">
       <span class="sb-lbl">View</span>
@@ -154,3 +157,12 @@
   </div>
   <div id="busy" hidden>Integrating one hour of plant time…</div>
   <div id="hoverTip" hidden></div>
+  <!-- Case studies page: questions answered by new simulations on copies of the plant (src/casepage.js) -->
+  <div id="csPanel" hidden>
+    <div class="eqtop"><h3>Case studies <small>— questions about the plant, answered by running the twin</small></h3>
+      <button id="csClose">✕</button></div>
+    <div id="csWrap"><aside id="csList"></aside>
+      <div id="csBody"></div></div>
+  </div>
+  <div id="vwBar" hidden></div>
+  <div id="vwNote" hidden></div>

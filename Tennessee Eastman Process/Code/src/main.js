@@ -10,6 +10,8 @@ import { renderGuide } from './guide.js';
 import INIT from './init.json';
 import { Twin } from './twin.js';
 import { initLabs } from './labs.js';
+import { renderView, applyView, VIEW_LEGEND } from './views.js';
+import { initCases } from './casepage.js';
 
 const $ = (id) => document.getElementById(id);
 const fx = (v, d = 1) => (Number.isFinite(v) ? v.toFixed(d) : '–');
@@ -45,7 +47,7 @@ const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 40
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.49; controls.minDistance = 4; controls.maxDistance = 110;
 const P = buildPlant(scene);
-P.focus.overview = { pos: new THREE.Vector3(-6, 27, 50), target: new THREE.Vector3(-3, 2.5, -1) };
+P.focus.overview = { pos: new THREE.Vector3(-7.65, 40.5, 78), target: new THREE.Vector3(-3, 2.5, -1) };
 P.focus.feeds = { pos: new THREE.Vector3(-12, 10, 16), target: new THREE.Vector3(-22, 1.5, 0) };
 for (const [k, f] of Object.entries(P.focus)) if (k !== 'overview') f.pos.sub(f.target).multiplyScalar(1.45).add(f.target);
 camera.position.copy(P.focus.overview.pos); controls.target.copy(P.focus.overview.target);
@@ -219,12 +221,14 @@ const hexs = (c) => '#' + c.toString(16).padStart(6, '0');
 const LEGEND = {
   standard: 'The equipment at true scale for the modeled volumes; liquid surfaces sit where the modeled holdups put them; flows are animated at the modeled rates.',
   thermal: `<div class="tlegend">${THERMAL_STOPS.map(([, c]) => `<i style="background:${hexs(c)}"></i>`).join('')}</div><div class="tlegend-l">${THERMAL_STOPS.map(([t]) => `<span>${t}</span>`).join('')}</div>Vessels, liquids and streams coloured by the modeled temperature (°C). Grey parts have no temperature in the model (steam, product receiver).`,
+  ...VIEW_LEGEND,                                                        // cv, xray
   info: 'Each control loop as data: <b style="color:#c5050c">red</b> chevrons carry the measurement from its transmitter to the control room, <b>dark</b> chevrons carry the command to the valve. Network latency slows them, packet loss fades them, a faulty sensor turns its line <b style="color:#b25e00">amber</b>, and a loop in MAN goes pale. Set faults under Faults → Sensors &amp; network.',
 };
 function setView(mode) {
   S.opts.view = mode;
   document.querySelectorAll('[data-mode]').forEach((b) => b.classList.toggle('on', b.dataset.mode === mode));
   $('viewLegend').innerHTML = LEGEND[mode];
+  applyView(mode); $('btnNet').classList.toggle('on', mode === 'info');
 }
 document.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => setView(b.dataset.mode)));
 setView('standard');
@@ -560,6 +564,14 @@ function renderBadges() {
 // ---------------- labs ----------------
 const labs = initLabs({ plant, twin, opCost, markEvent, renderLoops, syncSP, refresh: () => refreshAll(), labTab: (t) => document.querySelector(`.labtabs button[data-tab="${t}"]`).click() });
 function toggleLab(force) { const p = $('labPanel'); p.hidden = force === undefined ? !p.hidden : !force; if (!p.hidden) { labs.sync(); labs.draw(document.querySelector('.labtabs button.on').dataset.tab); } }
+
+// ---------------- case studies ----------------
+const cases = initCases({ init: INIT, opCost, COST });
+window.__cases = cases;
+
+// ---------------- top bar: buttons that open existing pages ----------------
+$('btnDT').addEventListener('click', () => { if ($('guidePanel').hidden) toggleGuide(true); const t = document.querySelector('#guidePanel [data-tab="elements"]'); if (t) t.click(); });
+$('btnNet').addEventListener('click', () => setView(S.opts.view === 'info' ? 'standard' : 'info'));
 $('btnLab').addEventListener('click', () => toggleLab()); $('labClose').addEventListener('click', () => toggleLab(false));
 let labT = 0;
 
@@ -584,6 +596,7 @@ function frame(now) {
   if (plant.tripped && $('trip').hidden && !S.tripShown) { S.tripShown = true; $('tripWhy').textContent = plant.tripped; $('trip').hidden = false; }
   if (!plant.tripped) S.tripShown = false;
   $('runState').textContent = plant.tripped ? '■ tripped' : S.run ? '● running' : '❚❚ paused';
+  $('runState').className = plant.tripped ? 'tripped' : S.run ? '' : 'paused'; document.body.classList.toggle('clk-paused', !!plant.tripped || !S.run);   // colours of the clock in the top bar
   P.update(plant, S.run ? dt : 0, now / 1000, S.opts);
   // tags
   const camPos = camera.position, wp = new THREE.Vector3();
@@ -602,7 +615,7 @@ function frame(now) {
   controls.autoRotate = S.spin; controls.autoRotateSpeed = 0.4;
   controls.update();
   renderer.setScissorTest(false); renderer.setViewport(0, 0, innerWidth, innerHeight);
-  renderer.render(scene, camera);
+  renderView(renderer, scene, camera, S.opts.view);
   css.render(scene, camera);
   // inset close-up
   const ic = document.querySelector('.insetcard');

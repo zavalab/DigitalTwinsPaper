@@ -25,6 +25,6 @@ ${body}
 <script type="module">${js}</script>
 </body>
 </html>`;
-fs.mkdirSync('dist', { recursive: true });
-fs.writeFileSync('dist/Tennessee_Eastman_Digital_Twin.html', html);
+// the published page is one level up, next to USER_GUIDE.md
+fs.writeFileSync('../Tennessee_Eastman_Digital_Twin.html', html);
 console.log('size', (html.length / 1024).toFixed(0), 'KB');
