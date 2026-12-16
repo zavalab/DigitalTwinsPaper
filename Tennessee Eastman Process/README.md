@@ -2,7 +2,9 @@
 
 An interactive, browser-based digital twin of the **Tennessee Eastman (TE) challenge process** (Downs & Vogel, 1993) for teaching process control, process design, dynamic modelling and hybrid (physics + data) modelling. It is a 3D plant with a live dynamic simulator underneath, a plant-wide control system, the 15 standard TE disturbances, sensor and network faults, safety interlocks, and a **Labs** workspace for classroom experiments.
 
-The twin contains the five elements of a digital twin: **physics** (a reduced-order dynamic model), **data** (noisy sensors and delayed analyzers that reach the control system over a modeled network), **inference** (estimates of catalyst activity, coil fouling and product composition, each with its uncertainty), **decisions** (eleven PI loops, two control structures, tuning, design and optimization) and **visualization** (a 3D plant drawn at the modeled volumes, with standard, thermal and information views). Section 9 explains how it was built and verified.
+The twin contains the five elements of a digital twin: **data** (noisy sensors and delayed analyzers that reach the control system over a modeled network), **physics** (a reduced-order dynamic model), **decisions** (eleven PI loops, two control structures, tuning, design and optimization), **visualization** (a 3D plant drawn at the modeled volumes, with standard, thermal and information views) and **inference** (estimates of catalyst activity, coil fouling and product composition, each with its uncertainty). Section 9 explains how it was built and verified.
+
+**Developed by:** Angan Mukherjee, Department of Chemical and Biological Engineering, University of Wisconsin–Madison. **Open the twin:** <https://zavalab.github.io/DigitalTwins/tennessee-eastman/>
 
 **Audience:** senior undergraduate and graduate students in process control, plant-wide control and process design, and practitioners and researchers who use TE as a test bed.
 
@@ -31,6 +33,7 @@ The twin is a single self-contained HTML page. Open it in any modern desktop bro
 13. [Tag and variable reference](#13-tag-and-variable-reference)
 14. [Limitations and good practice](#14-limitations-and-good-practice)
 15. [References](#15-references)
+16. [Authors and citation](#16-authors-and-citation)
 
 ---
 
@@ -398,13 +401,15 @@ The twin follows a six-step design (system, physical model, 3D rendering consist
 
 ### The five elements and their depth
 
-| Element | In this twin | Depth |
-|---|---|---|
-| **Physics** | Reduced-order dynamic model: component balances of 8 species in reactor vapour and liquid, separator and stripper; Arrhenius kinetics; Antoine vapour pressures; Rachford–Rice flash; Kremser stripping; three energy balances; ε-NTU coolers; pressure-driven flows; compressor curve | High: about 45 states, real time in a browser |
-| **Data** | 22 continuous measurements with noise; 19 analyzer values sampled every 6 or 15 min with one sample of dead time; a field-to-control-system network with latency and packet loss; sensor faults. External data set: the published base case | Synthetic, with realistic sampling, delays and failures |
-| **Inference** | Catalyst activity (D balance against nominal kinetics), coil fouling (ε-NTU), product-G soft sensors (mechanistic, data-driven, hybrid), each with ±1σ and a statement of what it omits; 2-hour forecast; step-test identification | Medium–high |
-| **Decisions** | 11 PI loops and a cascade; structures A and B; live retuning; tuning, RGA, design and optimization labs; inferential control | High |
-| **Visualization** | 3D plant at the modeled volumes; liquid at the modeled holdups; trays equal to stages; standard, thermal and information views; estimates on the equipment; trends with a forecast band | High |
+The elements are those defined in the paper (data, physics, decisions, visualization, inference); the second column gives the definition of each element in the paper.
+
+| Element | What it is | In this twin | Depth |
+|---|---|---|---|
+| **Data** | Measurements and external signals that inform the twin | 22 continuous measurements with noise; 19 analyzer values sampled every 6 or 15 min with one sample of dead time; a field-to-control-system network with latency and packet loss; sensor faults. External data set: the published base case | Synthetic, with realistic sampling, delays and failures |
+| **Physics** | A model that predicts how the system responds | Reduced-order dynamic model: component balances of 8 species in reactor vapour and liquid, separator and stripper; Arrhenius kinetics; Antoine vapour pressures; Rachford–Rice flash; Kremser stripping; three energy balances; ε-NTU coolers; pressure-driven flows; compressor curve | High: about 45 states, real time in a browser |
+| **Decisions** | Actions taken on the system | 11 PI loops and a cascade; structures A and B; live retuning; tuning, RGA, design and optimization labs; inferential control | High |
+| **Visualization** | A realistic 3D rendering of the system | 3D plant at the modeled volumes; liquid at the modeled holdups; trays equal to stages; standard, thermal and information views; estimates on the equipment; trends with a forecast band | High |
+| **Inference** | Estimation of the unobserved state from observable data | Catalyst activity (D balance against nominal kinetics), coil fouling (ε-NTU), product-G soft sensors (mechanistic, data-driven, hybrid), each with ±1σ and a statement of what it omits; 2-hour forecast; step-test identification | Medium–high |
 
 ### Rendering consistent with the model
 
@@ -641,3 +646,19 @@ The Guide (ⓘ) lists the links to courses and eleven problems, one or more per 
 - Bristol, E. H. (1966). On a new measure of interaction for multivariable process control. *IEEE Transactions on Automatic Control*, 11(1), 133–134.
 - Psichogios, D. C. & Ungar, L. H. (1992). A hybrid neural network–first principles approach to process modeling. *AIChE Journal*, 38(10), 1499–1511.
 - Bathelt, A., Ricker, N. L. & Jelali, M. (2015). Revision of the Tennessee Eastman process model. *IFAC-PapersOnLine*, 48(8), 309–314.
+
+---
+
+## 16. Authors and citation
+
+This twin was developed by **Angan Mukherjee** (Department of Chemical and Biological Engineering, University of Wisconsin–Madison).
+
+It is one of the case studies of the paper:
+
+> V. M. Zavala, A. Mukherjee, and J. C. Flory. *Digital Twins for Chemical Engineering Research, Education, and Outreach.* (2026).
+
+If you use the twin in a course, a talk or a publication, please cite the paper.
+
+- Published twin: <https://zavalab.github.io/DigitalTwins/tennessee-eastman/>
+- Code and this guide: <https://github.com/zavalab/DigitalTwinsPaper/tree/main/Tennessee%20Eastman%20Process>
+- All digital twins of the group: <https://zavalab.github.io/DigitalTwins/>

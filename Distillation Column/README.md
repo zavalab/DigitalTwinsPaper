@@ -2,13 +2,15 @@
 
 An interactive, browser-based digital twin of a **pilot-scale ethanol–water distillation column** for teaching separations, process dynamics, state estimation and model-based control. It is a 3D column with a live dynamic tray-by-tray simulator underneath, sensors and analysers that report over a modelled network, a **moving horizon estimator (MHE)**, a **model predictive controller (MPC)**, and five scripted scenarios.
 
-The twin contains the five elements of a digital twin: **data** (eleven noisy, sampled and delayed sensors, and external data), **physics** (a dynamic MESH model of the column with tray hydraulics), **decisions** (an MPC that moves reflux ratio and reboiler duty towards operator set-points, above a PI level loop), **visualization** (a 3D column drawn from the model geometry, with standard, computer-vision, thermal, X-ray and uncertainty views) and **inference** (an MHE that estimates every tray composition and three parameters, with their uncertainty). Section 10 explains how it was built and verified.
+The twin contains the five elements of a digital twin: **data** (eleven noisy, sampled and delayed sensors, and external data), **physics** (a dynamic MESH model of the column with tray hydraulics), **decisions** (an MPC that moves reflux ratio and reboiler duty towards operator set-points, above a PI level loop), **visualization** (a 3D column drawn from the model geometry, with standard, computer-vision, thermal, X-ray and uncertainty views) and **inference** (an MHE that estimates every tray composition and three parameters, with their uncertainty). Section 9 explains how it was built and verified.
+
+**Developed by:** Victor M. Zavala, Department of Chemical and Biological Engineering, University of Wisconsin–Madison. **Open the twin:** <https://zavalab.github.io/DigitalTwins/distillation-column/>
 
 **Audience:** senior undergraduate and graduate students in separations, process control, state estimation and process data analytics, and practitioners and researchers who want a compact example of how the layers of a digital twin exchange information.
 
 **Off-line twin:** it is not connected to a real column. The "plant" is itself a model (the detailed one), and the estimator and the controller use a deliberately simpler model of it, so plant–model mismatch is part of what the twin shows.
 
-The twin is a single self-contained HTML page. Open it in any modern desktop browser (Chrome, Edge, Firefox or Safari). There is nothing to install and no server. It was generated with a large language model under the direction of the authors and verified by them (section 10).
+The twin is a single self-contained HTML page. Open it in any modern desktop browser (Chrome, Edge, Firefox or Safari). There is nothing to install and no server. It was generated with a large language model under the direction of its developer and verified by him (section 9).
 
 > **Teaching tool, not a design or operating tool.** This public version uses a default column configuration with parameters from the literature and engineering judgment. It is not calibrated with laboratory data (section 9).
 
@@ -24,14 +26,14 @@ The twin is a single self-contained HTML page. Open it in any modern desktop bro
 6. [Side panels: key variables, process flow, information flow, inspector](#6-side-panels-key-variables-process-flow-information-flow-inspector)
 7. [Top bar: clock, speed, alarms, pages](#7-top-bar-clock-speed-alarms-pages)
 8. [The Digital twin pages](#8-the-digital-twin-pages)
-9. [Calibration](#9-calibration)
-10. [How the twin was built and verified](#10-how-the-twin-was-built-and-verified)
-11. [What is under the hood](#11-what-is-under-the-hood)
-12. [Suggested class exercises](#12-suggested-class-exercises)
-13. [Keyboard shortcuts](#13-keyboard-shortcuts)
-14. [Tag and variable reference](#14-tag-and-variable-reference)
-15. [Limitations and good practice](#15-limitations-and-good-practice)
-16. [References](#16-references)
+9. [How the twin was built and verified](#9-how-the-twin-was-built-and-verified)
+10. [What is under the hood](#10-what-is-under-the-hood)
+11. [Suggested class exercises](#11-suggested-class-exercises)
+12. [Keyboard shortcuts](#12-keyboard-shortcuts)
+13. [Tag and variable reference](#13-tag-and-variable-reference)
+14. [Limitations and good practice](#14-limitations-and-good-practice)
+15. [References](#15-references)
+16. [Authors and citation](#16-authors-and-citation)
 
 ---
 
@@ -288,33 +290,33 @@ For the latest MPC solution (or an earlier one, with **Earlier**, **Later** and 
 
 ---
 
-## 9. Calibration
+## 9. How the twin was built and verified
+
+The twin is organized around the five elements of a digital twin (physics, data, inference, decisions, visualization), which its own pages call layers. It is verified with balances and with literature values. Its developer directed the large language model that generated it and checked the equations, the parameters and the results listed below.
+
+### The five elements and their depth
+
+The elements are those defined in the paper (data, physics, decisions, visualization, inference); the second column gives the definition of each element in the paper.
+
+| Element | What it is | In this twin | Depth |
+|---|---|---|---|
+| **Data** | Measurements and external signals that inform the twin | Eleven sensors with sampling period, delay, noise and fault state; external data; a network with latency, jitter and packet loss; a historian | Synthetic sensors with realistic sampling, delays and failures; no data from a real column |
+| **Physics** | A model that predicts how the system responds | Dynamic MESH model on 14 stages with NRTL equilibrium, Murphree efficiency, tray hydraulics and limits, a condenser that vents when overloaded, wall heat losses | High: 28 differential states, real time in a browser |
+| **Decisions** | Actions taken on the system | MPC of two outputs with two inputs, limits, delay compensation, offset-free correction and a fallback; a PI level loop | High |
+| **Visualization** | A realistic 3D rendering of the system | 3D column at the model geometry, driven by the model; five views; sensor markers; live PFD, network and logic diagrams; equations with live values | High |
+| **Inference** | Estimation of the unobserved state from observable data | Moving horizon estimation of 14 compositions and 3 parameters on a reduced model; posterior draws; temperature reliability by stage; forecast bands with a running check of their coverage; a fit statistic (χ²/n) that flags sensor faults and model mismatch | High |
+
+### Equations, parameters and sources
+
+Every equation of the plant model is shown on the **2 · Physical model** page in the code's symbols and SI units, with live values. The reduced model and the two optimization problems are shown on the **Model** and **Formulation and solver** views of the MHE and MPC pages.
+
+### Calibration
 
 This public version of the twin uses the default configuration, with parameters taken from the literature and from engineering judgment. **It is not calibrated with laboratory data.** The geometry, the operating conditions, the tray-efficiency and hydraulic correlations, the heat-loss coefficients, the sensor noise and delays, and the network settings are plausible values for a pilot-scale column, not measurements of a particular one.
 
 A calibration of the plant model against runs of a laboratory column is described in the accompanying paper. It is not part of this file: the page has no laboratory measurements and no fitted parameter values.
 
-What the file does let you check is listed in section 10: the thermodynamic model against literature data, the closure of the balances, and the estimator and the forecast against the plant model.
-
----
-
-## 10. How the twin was built and verified
-
-The twin follows a five-layer design (3D rendering, physical model, data and sensors with an information-flow model, inference, decision-making). It is verified with balances and with literature values. The authors directed the large language model that generated it and checked the equations, the parameters and the results listed below.
-
-### The five elements and their depth
-
-| Element | In this twin | Depth |
-|---|---|---|
-| **Data** | Eleven sensors with sampling period, delay, noise and fault state; external data; a network with latency, jitter and packet loss; a historian | Synthetic sensors with realistic sampling, delays and failures; no data from a real column |
-| **Physics** | Dynamic MESH model on 14 stages with NRTL equilibrium, Murphree efficiency, tray hydraulics and limits, a condenser that vents when overloaded, wall heat losses | High: 28 differential states, real time in a browser |
-| **Inference** | Moving horizon estimation of 14 compositions and 3 parameters on a reduced model; posterior draws; temperature reliability by stage; forecast bands with a running check of their coverage | High |
-| **Decisions** | MPC of two outputs with two inputs, limits, delay compensation, offset-free correction and a fallback; a PI level loop | High |
-| **Visualization** | 3D column at the model geometry, driven by the model; five views; sensor markers; live PFD, network and logic diagrams; equations with live values | High |
-
-### Equations, parameters and sources
-
-Every equation of the plant model is shown on the **2 · Physical model** page in the code's symbols and SI units, with live values. The reduced model and the two optimization problems are shown on the **Model** and **Formulation and solver** views of the MHE and MPC pages.
+What the file does let you check is listed under *Verification checks* below: the thermodynamic model against literature data, the closure of the balances, and the estimator and the forecast against the plant model.
 
 ### Verification checks
 
@@ -344,7 +346,7 @@ Passing these checks shows that the code solves its equations consistently. They
 
 ---
 
-## 11. What is under the hood
+## 10. What is under the hood
 
 All numerical code (the plant model, the thermodynamics, the reduced model, the estimator, the controller and their linear algebra) is JavaScript written for this twin. It runs in the browser, with no external solver and no server. The only libraries are **three.js** (3D), **KaTeX** (equations) and **Vite** (build). The published file is a single-file build of the default configuration of the source.
 
@@ -359,7 +361,7 @@ All numerical code (the plant model, the thermodynamics, the reduced model, the 
 
 ---
 
-## 12. Suggested class exercises
+## 11. Suggested class exercises
 
 The exercises use only what the published file offers: the 3D column and inspector, the pages, and the five scenarios. Statements only.
 
@@ -382,7 +384,7 @@ The exercises use only what the published file offers: the 3D column and inspect
 
 ---
 
-## 13. Keyboard shortcuts
+## 12. Keyboard shortcuts
 
 | Key | Action |
 |---|---|
@@ -391,7 +393,7 @@ The exercises use only what the published file offers: the 3D column and inspect
 
 ---
 
-## 14. Tag and variable reference
+## 13. Tag and variable reference
 
 ### Equipment (as labelled on the PFD page)
 
@@ -412,7 +414,7 @@ The sensor tags are listed in section 8 (3 · Sensors).
 
 ---
 
-## 15. Limitations and good practice
+## 14. Limitations and good practice
 
 - **Not calibrated.** The file uses a default configuration with parameters from the literature and engineering judgment (section 9). Do not read its numbers as those of a real column.
 - **Plant–model mismatch is deliberate.** The estimator and the controller use a simpler model than the plant, so the estimated parameters differ somewhat from the plant values, and a few solves are flagged "not converged" (section 5).
@@ -423,7 +425,7 @@ The sensor tags are listed in section 8 (3 · Sensors).
 
 ---
 
-## 16. References
+## 15. References
 
 These are the sources named in the twin's own equations page, model code and tests, as they appear there.
 
@@ -437,3 +439,19 @@ These are the sources named in the twin's own equations page, model code and tes
 - Perry's / DECHEMA vapour–liquid equilibrium data at 1 atm: check of the thermodynamic model.
 - CRC Handbook / OIML tables: density of ethanol–water mixtures at 20 °C, used for % ABV.
 - Kumar et al., "Stochastic MPC for central HVAC plants", arXiv:2002.10065 (Figs. 10–11): layout of the forecast display.
+
+---
+
+## 16. Authors and citation
+
+This twin was developed by **Victor M. Zavala** (Department of Chemical and Biological Engineering, University of Wisconsin–Madison).
+
+It is one of the case studies of the paper:
+
+> V. M. Zavala, A. Mukherjee, and J. C. Flory. *Digital Twins for Chemical Engineering Research, Education, and Outreach.* (2026).
+
+If you use the twin in a course, a talk or a publication, please cite the paper.
+
+- Published twin: <https://zavalab.github.io/DigitalTwins/distillation-column/>
+- Code and this guide: <https://github.com/zavalab/DigitalTwinsPaper/tree/main/Distillation%20Column>
+- All digital twins of the group: <https://zavalab.github.io/DigitalTwins/>
