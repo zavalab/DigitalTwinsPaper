@@ -36,12 +36,28 @@ The paper also describes a collection of twins for education and outreach, ChemE
 │   ├── Distillation_Column_Digital_Twin.html    the twin (single page)
 │   ├── README.md                                user guide
 │   └── Code/                                    source code and build
-└── Tennessee Eastman Process/      Digital twin of the Tennessee Eastman plant-wide control problem
-    ├── Tennessee_Eastman_Digital_Twin.html      the twin (single page)
-    ├── USER_GUIDE.md                            user guide
-    ├── README.md                                source code overview
-    └── Code/                                    source code and build
+├── Tennessee Eastman Process/      Digital twin of the Tennessee Eastman plant-wide control problem
+│   ├── Tennessee_Eastman_Digital_Twin.html      the twin (single page)
+│   ├── USER_GUIDE.md                            user guide
+│   ├── README.md                                source code overview
+│   └── Code/                                    source code and build
+├── Supplementary Material/         Supplementary material of the paper
+│   ├── Design_Protocol.pdf                      design protocol given to the LLM, illustrated with the distillation twin
+│   └── Audit_of_Data_Models_Software.pdf        audit of the data, models, and software of the two twins
+└── Paper Skeleton/                 Network graphic of the structure of the paper
+    └── Paper_Skeleton.pdf
 ```
+
+## Supplementary material
+
+The folder `Supplementary Material` contains the two supplementary documents of the paper:
+
+- **Design protocol:** the requirements that we give to the LLM at the start of a new twin, illustrated with the distillation twin, with the status of each requirement in that twin.
+- **Audit of data, models, and software:** for the distillation and Tennessee Eastman twins, the source of the data, the models and how each was verified, and the software.
+
+## Paper skeleton
+
+The folder `Paper Skeleton` contains a graphic of the structure of the paper as a network: a spine (the order of the sections), bones (sections), circles (paragraphs), dots (sentences), and curves (paragraphs connected by shared wording or by a cross-reference). Colors mark the key message that each paragraph carries.
 
 ## Case Studies
 
