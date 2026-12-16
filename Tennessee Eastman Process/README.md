@@ -1,6 +1,7 @@
 # Tennessee Eastman Process: Digital Twin (source code)
 
-This folder has the full source of the browser-based digital twin of the Tennessee Eastman (TE) process (Downs and Vogel, 1993). The build bundles it into one self-contained HTML page, `Tennessee_Eastman_Digital_Twin.html`. That page needs no installation and no server.
+This folder has the full source of the browser-based digital twin of the Tennessee Eastman (TE) process (Downs and Vogel, 1993). The build bundles it into one self-contained HTML page, `Tennessee_Eastman_Digital_Twin.html`. Developed by Angan Mukherjee, Department of Chemical and Biological Engineering, University of Wisconsin–Madison.
+
 
 - **Using the twin** (controls, labs, verification, course material): see [`USER_GUIDE.md`](USER_GUIDE.md).
 - **Changing the twin:** read on.
