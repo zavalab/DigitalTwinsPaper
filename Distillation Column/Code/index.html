@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2034%2040%22%3E%3Crect%20x%3D%2210%22%20y%3D%222%22%20width%3D%2214%22%20height%3D%2236%22%20rx%3D%227%22%20fill%3D%22%23fff%22%20stroke%3D%22%23c5050c%22%20stroke-width%3D%222.2%22/%3E%3Cpath%20d%3D%22M12%2011h10M12%2017h10M12%2023h10M12%2029h10%22%20stroke%3D%22%231d1d1f%22%20stroke-width%3D%221.4%22/%3E%3Cpath%20d%3D%22M2%2020h8M24%206h7v8M24%2034h7%22%20stroke%3D%22%235f6368%22%20stroke-width%3D%221.6%22%20fill%3D%22none%22/%3E%3C/svg%3E" />
+  <title>Distillation Full Twin</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <div id="viewport"></div>
+
+  <header id="topbar">
+    <div class="uwbadge" id="badge">
+      <span class="uwmark colmark"><!-- same distillation-column mark as the CBE Curriculum Navigator --><svg width="34" height="40" viewBox="0 0 34 40" aria-hidden="true"><rect x="10" y="2" width="14" height="36" rx="7" fill="none" stroke="#c5050c" stroke-width="2.2"/><path d="M12 11h10M12 17h10M12 23h10M12 29h10" stroke="#1d1d1f" stroke-width="1.4"/><path d="M2 20h8M24 6h7v8M24 34h7" stroke="#5f6368" stroke-width="1.6" fill="none"/></svg></span>
+      <span class="uwtext"><b>CBE Distillation Lab</b></span>
+    </div>
+    <div class="clock">
+      <button id="btnPlay" title="Play / pause (space)">❚❚</button>
+      <div class="clockface">
+        <span class="clk-lbl">PLANT TIME <i id="runState">● running</i></span>
+        <span id="simTime">00:00:00</span>
+      </div>
+      <div class="speedbox">
+        <span class="clk-lbl">SPEED-UP</span>
+        <span class="spd-row"><select id="speed" title="How much faster than real time">
+          <option value="1">1×</option><option value="10" selected>10×</option><option value="60">60×</option><option value="300">300×</option><option value="1200">1200×</option>
+        </select><span id="speedNote" class="spd-note">1 s = 10 s</span></span>
+      </div>
+      <button id="btnSS" title="Jump 6 h ahead">+6 h</button>
+      <button id="btnReset" title="Restart">Reset</button>
+      <button id="btnDT" title="Digital-twin layers: data, information flow, MHE, MPC">Digital twin</button>
+      <button id="btnPFD" title="Process flow diagram with live operating conditions">Process flow</button>
+      <button id="btnNet" title="Information-flow network: sensors, network, estimator, controller, actuators">Information flow</button>
+      <button id="btnAn" title="Trends, event log, balances">Trends</button>
+      <button id="btnCase" title="Questions answered by running the twin">Case studies</button>
+      <button id="btnVal" class="cal-only" hidden title="Model vs. lab data: side-by-side errors and their sources">Model vs. Data</button>
+    </div>
+    <div id="alarms"></div>
+    <div id="guideBox"><span id="guideTip">Start here<svg width="34" height="16" viewBox="0 0 34 16" aria-hidden="true"><path d="M2 8 H27 M20 2 L28 8 L20 14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><button id="guideOpen2" class="guide-btn" title="How to use the twin">User Guide</button></div>
+  </header>
+
+  <aside id="left" class="panel">
+    <nav class="ptabs" data-group="left" hidden>
+      <button data-tab="operate" class="on">Scenarios</button><button data-tab="control">Control</button><button data-tab="lab" class="cal-only" hidden>Lab data</button><button data-tab="faults">Faults</button><button data-tab="safety">Safety</button><button data-tab="view">View</button><button data-tab="design">Design</button>
+    </nav>
+
+    <div class="tabpage" data-group="left" data-page="operate">
+      <div id="scnList"></div>
+      <details class="manual" hidden>
+      <summary>Manual inputs</summary>
+      <label>Reboiler duty <output id="o_reboilerDuty"></output> kW<input type="range" id="reboilerDuty" min="0" max="30000" step="100"></label>
+      <label>Reflux ratio <output id="o_refluxRatio"></output><input type="range" id="refluxRatio" min="0.2" max="20" step="0.1"></label>
+      <label>Feed flow <output id="o_feedFlowLph"></output> L/h<input type="range" id="feedFlowLph" min="0" max="40" step="0.5"></label>
+      <label>Feed strength <output id="o_feedX"></output><input type="range" id="feedX" min="0.01" max="0.5" step="0.005"></label>
+      <label class="row">Feed tray <select id="feedTray"></select></label>
+      <details>
+        <summary>More</summary>
+        <label>Feed temperature <output id="o_feedT"></output> °C<input type="range" id="feedT" min="20" max="95" step="0.5"></label>
+        <label>Cooling water <output id="o_coolingWaterLpm"></output> L/min<input type="range" id="coolingWaterLpm" min="0" max="15" step="0.1"></label>
+        <label>Top pressure <output id="o_topPressure"></output> kPa<input type="range" id="topPressure" min="70" max="130" step="0.5"></label>
+        <label>Reflux subcooling <output id="o_refluxSubcool"></output> K<input type="range" id="refluxSubcool" min="0" max="30" step="0.5"></label>
+        <label class="row"><input type="checkbox" id="insulated"> Insulation jacket</label>
+        <label class="row">Tray efficiency <select id="efficiencyMode"><option value="oconnell">O'Connell (local α, μ)</option><option value="fixed">Fixed Murphree</option></select></label>
+        <label id="murphreeRow">Murphree E<sub>MV</sub> <output id="o_murphreeFixed"></output><input type="range" id="murphreeFixed" min="0.1" max="1" step="0.01"></label>
+      </details>
+      </details>
+    </div>
+
+    <div class="tabpage" data-group="left" data-page="control" hidden>
+      <div id="opTwin" class="optwin"></div>
+      <p class="hint">PI loops. <b>Auto</b> holds the setpoint; <b>Manual</b> = you set the output.</p>
+      <div id="ctlPanel"></div>
+      <button id="btnCtlTrends" class="wide">Loop trends</button>
+    </div>
+
+    <div class="tabpage" data-group="left" data-page="lab" hidden>
+      <p class="hint">Calibrated to 4 steady runs on our column. Load a run to see model vs measurement.</p>
+      <div id="labRuns" class="labruns"></div>
+      <div id="labFit"></div>
+    </div>
+
+    <div class="tabpage" data-group="left" data-page="faults" hidden>
+      <p class="hint">Inject an upset, watch the response.</p>
+      <label class="row"><input type="checkbox" id="f_cw"> Cooling-water failure</label>
+      <label class="row"><input type="checkbox" id="f_heater"> Heater trip</label>
+      <label class="row"><input type="checkbox" id="f_foam"> Foaming</label>
+      <label class="row">Damaged tray <select id="f_tray"><option value="0">none</option></select></label>
+    </div>
+
+    <div class="tabpage" data-group="left" data-page="safety" hidden>
+      <p class="hint">Hazards around the column and how they are controlled. Click one to fly to it.</p>
+      <label class="row"><input type="checkbox" id="hzShow"> Show hazard markers in 3D</label>
+      <div id="hzList" class="hzlist"></div>
+      <div id="hzCard" class="hzcard"></div>
+    </div>
+
+    <div class="tabpage" data-group="left" data-page="view" hidden>
+      <label class="row">Colour by <select id="colorMode"><option value="composition">composition</option><option value="temperature">temperature</option></select></label>
+      <label class="row"><input type="checkbox" id="flows" checked> Internal vapour / liquid flows</label>
+      <label class="row"><input type="checkbox" id="cutaway" checked> Cut-away jacket</label>
+      <label class="row"><input type="checkbox" id="labels" checked> Instrument tags</label>
+      <p class="hint">Space = pause</p>
+    </div>
+
+    <div class="tabpage" data-group="left" data-page="design" hidden>
+      <p class="hint">Applying restarts the run.</p>
+      <label class="row">Trays <input type="number" id="g_nTrays" min="3" max="20" step="1"></label>
+      <label class="row">Diameter [mm] <input type="number" id="g_diameter" min="40" max="200" step="5"></label>
+      <label class="row">Tray spacing [mm] <input type="number" id="g_traySpacing" min="100" max="300" step="10"></label>
+      <label class="row">Weir height [mm] <input type="number" id="g_weirHeight" min="10" max="60" step="1"></label>
+      <label class="row">Hole Ø [mm] <input type="number" id="g_holeDiameter" min="1" max="8" step="0.5"></label>
+      <label class="row">Hole area [%] <input type="number" id="g_holeAreaFrac" min="2" max="15" step="0.5"></label>
+      <button id="btnApplyGeo">Apply design</button>
+    </div>
+  <button id="btnGuide" title="How to use the twin">User Guide</button>
+  <div id="howto" hidden role="note" aria-label="Explore in 3D">
+      <div class="ht-head"><b>Explore in 3D</b><button id="howtoClose" title="Hide">✕</button></div>
+      <dl>
+        <dt>Drag</dt><dd>rotate</dd><dt>Scroll</dt><dd>zoom</dd><dt>Right-drag</dt><dd>pan</dd>
+        <dt>Click</dt><dd>look inside</dd><dt>Double-click</dt><dd>fly to</dd><dt>Esc</dt><dd>back</dd>
+      </dl>
+    </div>
+  </aside>
+  <!-- 3D stage: nothing is drawn on top of it except the instrument tags -->
+  <main id="stage"><div id="hud" hidden></div><div id="modes" role="group" aria-label="View mode"><button id="btnNormal" class="on" title="Standard rendering">Standard</button><button id="btnVision" title="Black and green rendering with live readouts">Computer vision</button><button id="btnThermal" title="Coloured by the plant model temperatures">Thermal vision</button><button id="btnXray" title="Translucent, radiograph-like view of the inside">X-ray</button><button id="btnUnc" title="Coloured by how reliably the MHE infers each temperature">Uncertainty</button></div><div id="tbar" hidden></div><div id="ubar" hidden></div></main>
+
+  <div id="stagebar">
+    <div class="sb-views">
+      <button id="howtoOpen" hidden></button>
+      <span class="sb-lbl">View</span>
+      <button data-view="column" class="on">Column</button><button data-view="top">Top</button><button data-view="feed">Feed</button><button data-view="bottom">Bottom</button>
+    </div>
+  </div>
+
+  <!-- phones only: pick which panel shows under the 3D view -->
+  <nav id="mtabs" aria-label="Panels"><button data-m="left" class="on">Controls</button><button data-m="right">Monitor</button></nav>
+
+  <section id="netPanel" class="panel"><div class="card mp" id="mpNet"><div class="mp-h"><h3>Information flow</h3><button data-open="net">Expand</button></div><div class="mp-b"></div></div></section>
+
+  <aside id="right" class="panel">
+    <div id="detail" class="card" hidden>
+      <div class="mp-h"><h3 id="inspTitle"></h3><button id="detClose" title="Back to the diagrams">✕</button></div>
+      <div class="insetcard"><div id="inset" class="inset"><span class="hint"></span></div></div>
+    </div>
+    <div class="card mp" id="keyPanel"><div class="mp-h"><h3>Key variables <small>past 2 h and MPC forecast, with 50 and 90 % bands</small></h3><button id="kvMore" title="Open the MPC forecast view">Expand</button></div><div id="kvBody"></div></div>
+    <div class="card mp" id="mpPfd"><div class="mp-h"><h3>Process flow</h3><button data-open="pfd">Expand</button></div><div class="mp-b"></div></div>
+  </aside>
+
+  <div id="csPanel" hidden>
+    <div class="eqtop"><h3>Case studies <small>— questions about the column, answered by running the twin</small></h3>
+      <span class="cs-nb">Run them yourself: <button id="nbPy" title="Jupyter notebook with the model in Pyomo (Python) and the four case studies">Notebook · Pyomo</button><button id="nbJl" title="Jupyter notebook with the model in JuMP (Julia) and the four case studies">Notebook · JuMP</button></span>
+      <button id="csClose">✕</button></div>
+    <div id="csWrap"><aside id="csList"></aside>
+      <div id="csBody"><p class="cs-empty">Choose a question and press Run. Each case study runs new closed-loop simulations (plant, sensors, network, estimator and controller) on copies of the column, so the twin on screen is not disturbed, and reports the answer with the numbers behind it. A run takes about 10 to 45 s. The two notebook buttons download a Jupyter notebook with the model of the estimator and controller written in <code>Pyomo</code> (Python) or <code>JuMP</code> (Julia), with the parameter values of this twin, and the same four questions.</p></div></div>
+  </div>
+
+  <div id="anPanel" hidden><div class="eqtop"><h3>Trends</h3><button id="anClose">✕</button></div>
+    <div class="an-g"><div id="anSide"><div id="inspector"></div></div>
+    <div id="charts" class="card">
+      <nav class="ptabs" data-group="charts">
+        <button data-tab="trends" class="on">Trends</button><button data-tab="lab" class="cal-only" hidden>Model vs. Data</button><button data-tab="events">Events</button>
+      </nav>
+      <div class="tabpage cpage" data-group="charts" data-page="trends">
+        <div class="trendopts">
+          <select id="trendKey"><option value="abv">Strength (% ABV)</option><option value="comp">Mole fractions</option><option value="temp">Temperatures</option><option value="flow">Flows &amp; duties</option><option value="loops">Control loops (PV / SP)</option><option value="mv">Controller outputs</option><option value="twinD">Twin: distillate (MPC)</option><option value="twinB">Twin: bottoms (MPC)</option></select>
+          <select id="trendWin"><option value="600" selected>10 min window</option><option value="1800">30 min window</option><option value="3600">1 h window</option><option value="7200">2 h window</option><option value="28800">8 h window</option><option value="0">whole run</option></select>
+          <button id="btnExpand" title="Open all dynamic trends in a large view">Dynamic Trends</button>
+        </div>
+        <canvas id="chTrend"></canvas>
+      </div>
+      <div class="tabpage cpage" data-group="charts" data-page="profiles" hidden>
+        <div class="two"><canvas id="chTemp"></canvas><canvas id="chComp"></canvas></div>
+      </div>
+      <div class="tabpage cpage" data-group="charts" data-page="mt" hidden>
+        <canvas id="chMT"></canvas>
+        <div class="mtnote">Steps use actual tray compositions (Murphree).</div>
+      </div>
+      <div class="tabpage cpage" data-group="charts" data-page="lab" hidden>
+        <canvas id="chParity"></canvas>
+      </div>
+      <div class="tabpage cpage" data-group="charts" data-page="events" hidden>
+        <div class="eventlog"><ol id="eventLog"></ol></div>
+      </div>
+    </div>
+    </div>
+  </div>
+
+  <div id="trendsBig" hidden>
+    <div class="eqtop"><h3>Dynamic Trends</h3>
+      <div class="tb-opts"><select id="bigWin"><option value="600" selected>10 min window</option><option value="1800">30 min window</option><option value="3600">1 h window</option><option value="7200">2 h window</option><option value="28800">8 h window</option><option value="0">whole run</option></select>
+      <button id="bigClose">✕</button></div></div>
+    <div class="tb-grid">
+      <div class="tb-cell"><canvas data-key="abv"></canvas></div><div class="tb-cell"><canvas data-key="temp"></canvas></div><div class="tb-cell"><canvas data-key="loops"></canvas></div>
+      <div class="tb-cell"><canvas data-key="mv"></canvas></div><div class="tb-cell"><canvas data-key="flow"></canvas></div><div class="tb-cell"><canvas data-key="twinD"></canvas></div>
+    </div>
+  </div>
+
+  <div id="guidePanel" hidden role="dialog" aria-label="User Guide">
+    <div class="eqtop"><h3>User Guide <small>— a digital twin of a distillation column</small></h3><button id="guideClose">✕</button></div>
+    <div id="guideBody">
+      <ol class="gd-steps">
+        <li><b>Pick a scenario</b> on the left and press <b>Run scenario</b>. A fresh plant is first brought to steady state. Use the speed-up to run faster.</li>
+        <li><b>Watch the column.</b> Drag to rotate, scroll to zoom, right-drag to pan. Sensor tags show where each measurement is taken. Click equipment for its numbers. <b>Computer vision</b> and <b>Thermal vision</b> change how the column is drawn.</li>
+        <li><b>Follow the key variables</b> at upper right: controlled outputs with set-points, manipulated inputs, and the MPC forecast with its uncertainty.</li>
+        <li><b>Follow the flows</b>: material (<b>Process flow</b>, lower right) and data (<b>Information flow</b>, lower left). Press <b>Expand</b> for the full diagram.</li>
+        <li><b>Open the layers</b> with <b>Digital twin</b>: physical model, sensors, timing, MHE, MPC and the decision logic with solver diagnostics.</li>
+      </ol>
+      <div class="gd-try"><span>Try this</span>Run scenario 1, then scenario 4. Both change the distillate target. How does the slow computer change the response?</div>
+      <div class="gd-foot"><button id="guideGo" class="wide">Start exploring</button></div>
+    </div>
+  </div>
+
+  <div id="dtPanel" hidden>
+    <div class="eqtop"><h3>Digital twin</h3>
+      <div class="crs-ctl"><span class="seg" id="dtTabs"><button data-t="arch" class="on">Architecture</button><button data-t="pfd">PFD</button><button data-t="phys">2 · Physical model</button><button data-t="sensors">3 · Sensors</button><button data-t="net">Network</button><button data-t="flow">Timing</button><button data-t="mhe">4 · MHE</button><button data-t="mpc">5 · MPC</button><button data-t="fc">Forecast</button><button data-t="logic">Decision logic</button></span>
+      <button id="dtClose">✕</button></div></div>
+    <div id="dtBody"></div>
+  </div>
+
+  <div id="valPanel" hidden>
+    <div class="eqtop"><h3>Model vs. Data <small>— what we measured, how the calibrated model reproduces it</small></h3><button id="valClose">✕</button></div>
+    <div id="valBody"></div>
+  </div>
+
+
+  <div id="busy" hidden>Integrating to steady state…</div>
+  <script type="module" src="/src/main.js"></script>
+  <footer id="copyright">© Department of Chemical and Biological Engineering, UW–Madison, 2026</footer>
+</body>
+</html>

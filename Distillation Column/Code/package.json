@@ -1,0 +1,24 @@
+{
+  "name": "digitaltwin-distillation",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node tests/validate.mjs",
+    "dev": "vite",
+    "build": "vite build",
+    "build:share": "VITE_SHARE=1 vite build --base ./ --outDir dist-share",
+    "build:single": "node build-single.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "katex": "^0.19.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "vite": "^8.3.5"
+  }
+}

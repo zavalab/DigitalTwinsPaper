@@ -33,16 +33,19 @@ The paper also describes a collection of fourteen twins for education and outrea
 
 ```
 ├── Distillation Column/            Digital twin of an ethanol–water distillation column with estimation and control
-│   ├── Distillation_Column_Digital_Twin.html
-│   └── README.md
+│   ├── Distillation_Column_Digital_Twin.html    the twin (single page)
+│   ├── README.md                                user guide
+│   └── Code/                                    source code and build
 └── Tennessee Eastman Process/      Digital twin of the Tennessee Eastman plant-wide control problem
-    ├── Tennessee_Eastman_Digital_Twin.html
-    └── README.md
+    ├── Tennessee_Eastman_Digital_Twin.html      the twin (single page)
+    ├── USER_GUIDE.md                            user guide
+    ├── README.md                                source code overview
+    └── Code/                                    source code and build
 ```
 
 ## Case Studies
 
-Each twin is a single HTML file. Open it in a modern desktop browser (Chrome, Edge, Firefox, or Safari); there is nothing to install and no server is needed. Each folder has its own README with a user guide, the model, and the verification of the twin.
+Each twin is a single HTML file. Open it in a modern desktop browser (Chrome, Edge, Firefox, or Safari); there is nothing to install and no server is needed. Each folder has a user guide with the model and the verification of the twin, and a `Code` folder with the source from which the page is built. Each twin has a Case studies page that answers questions by running the model, provides a labelled data set for testing fault-detection algorithms, and exports the model as Jupyter notebooks in Pyomo and JuMP.
 
 ### Distillation Column
 
