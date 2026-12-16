@@ -97,13 +97,13 @@ Strengths are shown in **% ABV** (alcohol by volume at 20 °C) and as mole fract
 
 | Area | What it is |
 |---|---|
-| **Top bar** | ▶ play/pause, plant clock, speed-up, **+6 h**, **Reset**, **Digital twin**, **Process flow**, **Information flow**, **Trends**, live alarm chips, **User Guide** |
+| **Top bar** | ▶ play/pause, plant clock, speed-up, **+6 h**, **Reset**, **Digital twin**, **Process flow**, **Information flow**, **Trends**, **Case studies**, live alarm chips, **User Guide** |
 | **Left panel** | **Simulated Scenarios**: five scripted runs |
 | **Lower left** | **Information flow**: a live miniature of the data network |
 | **Centre** | The 3D column with its instrument tags; the view-mode switch above it and the camera **View** bar below it |
 | **Upper right** | **Key variables**: controlled outputs and manipulated inputs over the past 2 h, with the MPC forecast and its 50 % and 90 % bands |
 | **Lower right** | **Process flow**: a live miniature of the process flow diagram |
-| **Overlays** | User Guide, Digital twin (ten pages), Trends (with the plant overview and the event log), Dynamic Trends |
+| **Overlays** | User Guide, Digital twin (ten pages), Trends (with the plant overview and the event log), Dynamic Trends, Case studies |
 
 When you click a piece of equipment, the two right-hand panels are replaced by its **inspector** and a live close-up camera; ✕ brings them back. On a phone the panels are stacked under the 3D view.
 
@@ -195,9 +195,41 @@ With nothing selected, the same inspector shows the **plant overview** on the Tr
 - **Reset** restarts the plant at time zero with the current operating conditions and cancels a running scenario.
 - **Digital twin** opens the ten pages of section 8. **Process flow** and **Information flow** open two of them directly.
 - **Trends** opens a page with the **plant overview** (sub-tabs *Summary*, *Streams*, *Energy* and *Balances*, the last with mass, ethanol and energy in against out), the **trend charts** (product strength, mole fractions, temperatures, flows and duties, control loops, controller outputs, and plant truth against MHE estimate and MPC set-point for both products, over 10 min to 8 h or the whole run), and the **Events** log. **Dynamic Trends** opens six charts side by side.
+- **Case studies** opens a page of questions that are answered by running the twin (see *Case studies* below).
 - **Alarms.** Chips for flooding and near-flood on a tray (above 100 % and 85 % of flood), downcomer flood, weeping and heavy weeping (above 10 % and 40 %), condenser overloaded and venting, heater tripped, cooling water lost, reboiler level low (below 15 %) or high (above 95 %), and no vapour reaching the top. With no alarm the chip reads **Normal operation**.
 
 There are no interlocks: the twin raises alarms but never trips the plant.
+
+### Case studies
+
+The **Case studies** page lists four questions. **Run** answers a question with new closed-loop simulations (plant, sensors, network, MHE and MPC) on copies of the column, so the twin on screen is not disturbed. The answer is given in words with the numbers behind it, a table and charts, and the page states the criterion and the assumptions. Nothing is stored in the file: every number is computed when you press Run. A run takes about 10 to 45 s.
+
+Every run starts from the same baseline: the default column, settled for 8 h with the MPC in control at set-points of 88.5 and 0.05 % ABV. Sensor noise, weather and network jitter use seeded random numbers (the seed is shown on the page), so a run gives the same numbers every time in the same browser.
+
+| # | Question | What is run | Criterion |
+|---|---|---|---|
+| 1 | How long does it take to make a set-point change in the distillate purity? | Three steps of the distillate set-point (+0.5, +1.0 and −1.0 % ABV) with the MPC in control, 180 min each | Time after which the true distillate stays within ±0.25 % ABV of the new set-point |
+| 2 | What happens when the feed gets weaker and nobody measures it? | Feed ethanol drops by 3 mol %; one run with the MHE and MPC in control and one with reflux ratio and duty held fixed | Largest deviation of the distillate, time outside ±0.25 % ABV, value at the end |
+| 3 | How well does the twin know the tray compositions that no sensor measures? | A set-point step; the MHE estimate of every stage is compared with the plant model at every cycle | Root-mean-square error per stage, and how often the 90 % band of the estimate contains the true value |
+| 4 | Can we detect faults from the data? | One normal training run (360 min), one normal test run and six test runs with one fault each (120 min, fault at 30 min) | Detection rate, detection delay and false-alarm rate, at limits set on the training run |
+
+**Fault detection and its data set (question 4).** The six faults are a thermometer that reads high, one that drifts and one that is stuck, a distillate analyser that reads high, a weaker feed that is not measured, and a loss of tray efficiency. Two detectors are run by default: **PCA monitoring** (Hotelling T² and SPE on the eleven sensors as delivered to the control system and the two commanded inputs) and the **MHE fit statistic** χ²/n. Both use limits at the 99 % quantile of the training run and raise an alarm after three consecutive rows above a limit. The page reports, for each fault, whether it was detected and after how long, the false-alarm rate on fault-free rows, and a chart of each statistic against its limit with the onset marked. Missed detections are reported as such.
+
+The same runs can be downloaded, so that you can test your own detector on them:
+
+| File | Content |
+|---|---|
+| `distillation_fd_train_normal.csv` | The training run: normal operation, one row per minute |
+| `distillation_fd_test_BLIND.csv` | The seven test runs **without labels**. The run numbers are shuffled, so they say nothing about the fault |
+| `distillation_fd_ground_truth.json` | The answers: for every run the fault, what was changed physically, its type, magnitude and units, and the onset time. Also the data dictionary (every column with its description, units, sampling period, delay and noise), the network settings, the definition of the metrics, the scores of the two detectors of the page, the configuration of the twin and the random seed |
+| `distillation_fd_test_LABELLED.csv` | The same test runs **with** labels (fault number, type, active flag, onset), for convenience |
+| `distillation_fd_readme.txt` | A short description of the files, the columns and the metrics |
+
+To try blind detection, use only the training file and the BLIND file, and then score your alarms against the ground-truth file with the metrics defined there. The data are simulated by the twin. The data set is meant for comparing fault-detection algorithms on the same runs; it is not an established benchmark.
+
+**Notebooks.** Two buttons at the top of the page download a Jupyter notebook each: **Notebook · Pyomo** (Python) and **Notebook · JuMP** (Julia). Both contain the reduced column model of the estimator and the controller, with the parameter values written by the twin at the time of export, and one section per question. Questions 1 to 3 are solved with the reduced model as the plant (optimal control and moving horizon estimation with Ipopt), so their numbers differ from those of the page, which come from the closed loop on the detailed plant model; each notebook says what differs. Question 4 loads the downloaded files, runs the PCA detector with plain linear algebra and scores it against the ground-truth file. The notebooks need Ipopt and the packages named in their first section.
+
+> **Check of the notebooks.** Both notebooks, as downloaded from the published file together with the data-set files, were executed from the first cell to the last (Pyomo with Ipopt; JuMP with Ipopt). The two notebooks gave the same numbers for all four questions to at least six significant digits. For question 4 they reproduced the detection rates, the mean detection delays and the false-alarm rates of the page exactly. For questions 1 to 3 the notebooks do not reproduce the numbers of the page, for the reasons given in each notebook: for example, for the set-point step of +1.0 % ABV the page gave 53 min and the notebooks 66 min, and in both the step of −1.0 % ABV was not completed because the duty reached its lower limit of 8.5 kW.
 
 ---
 
@@ -389,7 +421,7 @@ The exercises use only what the published file offers: the 3D column and inspect
 | Key | Action |
 |---|---|
 | **Space** | Play / pause |
-| **Esc** | Close the open page (Digital twin, Trends, Dynamic Trends), or deselect the equipment and return to the overview panels |
+| **Esc** | Close the open page (Digital twin, Trends, Dynamic Trends, Case studies), or deselect the equipment and return to the overview panels |
 
 ---
 
